@@ -73,6 +73,10 @@ Les captures montrent les écrans de l’application avec un profil et une progr
 
 ---
 
+## Suivre les améliorations
+
+[Plan 1.4.0 en dix phases](docs/PLAN-1.4.0.md) · [Avancement sur GitHub](https://github.com/llesieur99/labo-des-petits/milestone/1)
+
 ## Compiler l’application
 
 | Outil | Version |
