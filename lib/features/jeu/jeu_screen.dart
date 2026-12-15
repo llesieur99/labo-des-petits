@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -31,6 +32,7 @@ import '../../core/progression/depot.dart';
 import '../../core/progression/modele.dart';
 import '../../core/widgets/barre_consigne.dart';
 import '../../theme/palette.dart';
+import '../shell/shell_controller.dart';
 import 'fin_de_partie.dart';
 import 'jeu_controller.dart';
 
@@ -65,12 +67,15 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
 
   JeuController? _controleur;
   int _collantsAvant = 0;
-  late DateTime _debutPartie;
-  bool _tempsCompte = false;
+  late final Reglages _reglages;
+  DateTime? _depuis;
+  Timer? _minuteur;
+  bool _prevenu = false;
+  bool _enArrierePlan = false;
+  int get _id => widget.profil.id!;
   bool _guideAffiche = false;
   bool _partieDemarree = false;
-  DateTime? _debutPause;
-  Duration _tempsPause = Duration.zero;
+
   bool _preparationEnCours = false;
   bool _fermetureEnCours = false;
   ToursController? _tours;
@@ -80,11 +85,19 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _preparer();
+    _reglages = context.read<Reglages>();
+    if (_reglages.peutJouer(_id)) {
+      _preparer();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tempsEpuise();
+      });
+    }
   }
 
   @override
   void dispose() {
+    _marquerPause();
     WidgetsBinding.instance.removeObserver(this);
     _controleur?.removeListener(_surAvancement);
     _controleur?.dispose();
@@ -144,8 +157,7 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
           gestePour(widget.activite).name,
         );
       });
-      _debutPartie = widget.maintenant();
-      _tempsCompte = false;
+      _prevenu = false;
       if (!_guideAffiche) await _demarrerPartie();
     } finally {
       _preparationEnCours = false;
@@ -154,9 +166,9 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _enArrierePlan = state != AppLifecycleState.resumed;
     if (!_partieDemarree) return;
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
+    if (_enArrierePlan) {
       _marquerPause();
       _controleur?.suspendre();
     } else if (state == AppLifecycleState.resumed && !_guideAffiche) {
@@ -166,9 +178,7 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _demarrerPartie() async {
-    _debutPartie = widget.maintenant();
-    _tempsPause = Duration.zero;
-    _debutPause = null;
+    _finPause();
     setState(() => _partieDemarree = true);
     await _controleur?.demarrer();
   }
@@ -196,16 +206,71 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
   }
 
   void _marquerPause() {
-    if (_partieDemarree) _debutPause ??= widget.maintenant();
+    _minuteur?.cancel();
+    final depuis = _depuis;
+    _depuis = null;
+    if (depuis == null) return;
+    final maintenant = widget.maintenant();
+    final minuit = DateTime(maintenant.year, maintenant.month, maintenant.day);
+    final debut = depuis.isBefore(minuit) ? minuit : depuis;
+    unawaited(_reglages.ajouterTemps(_id, maintenant.difference(debut)));
   }
 
   void _finPause() {
-    final debut = _debutPause;
-    if (debut != null) {
-      final duree = widget.maintenant().difference(debut);
-      if (!duree.isNegative) _tempsPause += duree;
-      _debutPause = null;
+    if (_enArrierePlan ||
+        _depuis != null ||
+        _controleur?.fini == true ||
+        _fermetureEnCours) {
+      return;
     }
+    if (!_reglages.peutJouer(_id)) {
+      _tempsEpuise();
+      return;
+    }
+    _depuis = widget.maintenant();
+    _minuteur = Timer.periodic(const Duration(seconds: 1), (_) {
+      final maintenant = widget.maintenant();
+      if (!DateUtils.isSameDay(maintenant, _depuis)) {
+        _depuis = DateUtils.dateOnly(maintenant);
+        _prevenu = false;
+      }
+      final ecoule = maintenant.difference(_depuis!);
+      final restant = _reglages.tempsRestant(_id);
+      if (restant != null) {
+        if (ecoule >= restant) {
+          _tempsEpuise();
+          return;
+        }
+        if (!_prevenu && restant - ecoule <= const Duration(minutes: 1)) {
+          _prevenu = true;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Row(
+                children: [
+                  Icon(Icons.nightlight_round, color: Palette.soleil),
+                  SizedBox(width: 12),
+                  Expanded(child: Text('La pause approche…')),
+                ],
+              ),
+            ),
+          );
+        }
+      }
+      if (ecoule.inSeconds >= 15) {
+        _marquerPause();
+        _finPause();
+      }
+    });
+  }
+
+  void _tempsEpuise() {
+    if (_fermetureEnCours) return;
+    _fermetureEnCours = true;
+    _marquerPause();
+    _controleur?.suspendre();
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
+    context.read<ShellController?>()?.actualiserTemps();
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   bool _estEnTours(Activite activite) =>
@@ -220,15 +285,7 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
   void _surAvancement() {
     final controleur = _controleur;
     if (controleur == null) return;
-    if (controleur.fini && !_tempsCompte) {
-      _tempsCompte = true;
-      final minutes =
-          (widget.maintenant().difference(_debutPartie) - _tempsPause)
-              .inMinutes;
-      if (minutes > 0) {
-        context.read<Reglages>().ajouterMinutes(widget.profil.id!, minutes);
-      }
-    }
+    if (controleur.fini) _marquerPause();
     if (_tours == null) return;
     if (controleur.itemsFaits != _dernierItemPourTour) {
       _dernierItemPourTour = controleur.itemsFaits;
@@ -241,6 +298,8 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
 
   Future<void> _quitter() async {
     if (_fermetureEnCours) return;
+    _marquerPause();
+    if (!_reglages.peutJouer(_id)) return _tempsEpuise();
     _fermetureEnCours = true;
     await context.read<SayKit>().stopper();
     if (mounted) Navigator.of(context).pop();
@@ -248,6 +307,7 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
 
   Future<void> _rejouer() async {
     if (_preparationEnCours || _fermetureEnCours) return;
+    if (!_reglages.peutJouer(_id)) return _tempsEpuise();
     _controleur?.removeListener(_surAvancement);
     _controleur?.dispose();
     _tours?.dispose();
@@ -325,7 +385,9 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
     return switch (widget.activite.moteur) {
       Moteur.tapPick => _zoneTapPick(controleur, lexique, afficherMots),
       Moteur.dropPlace => Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(
+          MediaQuery.sizeOf(context).height < 400 ? 4 : 20,
+        ),
         child: MoteurDepotPlace(
           manche: controleur.manche,
           lexique: lexique,
@@ -358,7 +420,9 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
           afficherMots: afficherMots,
         ),
         _ => Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(
+            MediaQuery.sizeOf(context).height < 400 ? 4 : 20,
+          ),
           child: MoteurOrdre(
             manche: controleur.manche,
             lexique: lexique,

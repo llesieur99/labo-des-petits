@@ -1,4 +1,6 @@
 import '../support/commencer_guide.dart';
+import '../support/jouer_manche.dart';
+import 'package:jeux_enfants/features/jeu/jeu_controller.dart';
 import 'dart:math';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -33,6 +35,8 @@ void main() {
   });
   for (final format in [
     (taille: const Size(320, 568), texte: 1.0),
+    (taille: const Size(320, 568), texte: 2.0),
+    (taille: const Size(568, 320), texte: 2.0),
     (taille: const Size(390, 844), texte: 2.0),
     (taille: const Size(844, 390), texte: 1.0),
   ]) {
@@ -110,7 +114,9 @@ void main() {
                           etape == 1) ||
                       (Platform.environment['CAPTURES_NIVEAUX'] == '1' &&
                           etape == 8)) &&
-                  ((palier == Palier.a4 && format.taille.width == 320) ||
+                  ((palier == Palier.a4 &&
+                          format.taille.width == 320 &&
+                          format.texte == 1) ||
                       (palier == Palier.a7 && format.taille.width == 844))) {
                 await tester.pump(const Duration(milliseconds: 200));
                 await tester.runAsync(() async {
@@ -155,6 +161,34 @@ void main() {
                   isTrue,
                   reason: 'cible $i inaccessible même après défilement',
                 );
+              }
+              // Un centre dans les limites ne garantit pas que la commande
+              // reçoit les gestes. Jouer la première manche des 13 jeux ciblés.
+              const jeuxCompacts = {
+                'phrase',
+                'habiller',
+                'petit',
+                'monstre',
+                'table',
+                'sac',
+                'ranger',
+                'histoire',
+                'ordres',
+                'tours',
+                'mains',
+                'recette',
+                'traverser',
+              };
+              if (format.texte == 2 &&
+                  format.taille.shortestSide == 320 &&
+                  jeuxCompacts.contains(activite.id)) {
+                final partie = tester
+                    .widgetList<AnimatedBuilder>(find.byType(AnimatedBuilder))
+                    .map((w) => w.animation)
+                    .whereType<JeuController>()
+                    .single;
+                await jouerManche(tester, partie);
+                expect(partie.fini || partie.itemsFaits == 1, isTrue);
               }
               await tester.pumpWidget(const SizedBox());
               await tester.pump();

@@ -129,6 +129,8 @@ class _MoteurOrdreState extends State<MoteurOrdre> {
     return LayoutBuilder(
       builder: (context, contraintes) {
         final nombreCases = _donnees.cases.length;
+        final compact = contraintes.maxHeight < 260;
+        final mots = widget.afficherMots && !compact;
 
         final coteCase = _coteQuiRentre(
           dispo: contraintes.maxWidth,
@@ -149,7 +151,7 @@ class _MoteurOrdreState extends State<MoteurOrdre> {
           children: [
             // ── Les cases de l'histoire (vides, puis remplies en ordre) ──
             SizedBox(
-              height: coteCase + (widget.afficherMots ? 44 : 0),
+              height: coteCase + (mots ? 44 : 0),
               child: SingleChildScrollView(
                 controller: _defilement,
                 scrollDirection: Axis.horizontal,
@@ -163,7 +165,7 @@ class _MoteurOrdreState extends State<MoteurOrdre> {
                         if (i < _remplies)
                           Padding(
                             padding: const EdgeInsets.only(right: 12),
-                            child: _casePosee(i, coteCase),
+                            child: _casePosee(i, coteCase, mots),
                           )
                         else
                           Padding(
@@ -179,7 +181,7 @@ class _MoteurOrdreState extends State<MoteurOrdre> {
                 ),
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: compact ? 4 : 18),
             // ── Les images de l'histoire, mélangées (ordre du générateur) ──
             Expanded(
               child: Center(
@@ -192,7 +194,7 @@ class _MoteurOrdreState extends State<MoteurOrdre> {
                       for (final option in widget.manche.options)
                         SizedBox(
                           width: coteImage,
-                          height: coteImage + (widget.afficherMots ? 44 : 0),
+                          height: coteImage + (mots ? 44 : 0),
                           child: _posees.contains(option.id)
                               ? const SizedBox.shrink()
                               : _Balancement(
@@ -203,7 +205,7 @@ class _MoteurOrdreState extends State<MoteurOrdre> {
                                     option: option,
                                     entree: widget.lexique[option.concept],
                                     cote: coteImage,
-                                    afficherMot: widget.afficherMots,
+                                    afficherMot: mots,
                                     enErreur: option.id == _erreurId,
                                     enAide:
                                         _erreurTick >= 2 &&
@@ -225,17 +227,17 @@ class _MoteurOrdreState extends State<MoteurOrdre> {
     );
   }
 
-  Widget _casePosee(int index, double cote) {
+  Widget _casePosee(int index, double cote, bool mots) {
     final carte = _CartePosee(
       concept: _donnees.cases[index],
       entree: widget.lexique[_donnees.cases[index]],
       cote: cote,
-      afficherMot: widget.afficherMots,
+      afficherMot: mots,
     );
     return SizedBox(
       key: ValueKey('ordre.case.$index'),
       width: cote,
-      height: widget.afficherMots ? cote + 44 : cote,
+      height: mots ? cote + 44 : cote,
       child: !_fini && index == _remplies - 1
           ? CibleTactile(
               semantique: 'Retirer la dernière image',

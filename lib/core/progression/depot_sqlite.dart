@@ -119,9 +119,12 @@ class DepotSqlite implements DepotProgression {
 
   @override
   Future<void> supprimerProfil(int profilId) async {
-    await _base.delete('profils', where: 'id = ?', whereArgs: [profilId]);
-    await _base.delete('etats_activite', where: 'profil_id = ?', whereArgs: [profilId]);
-    await _base.delete('evenements', where: 'profil_id = ?', whereArgs: [profilId]);
+    await _base.transaction((txn) async {
+      for (final table in ['etats_activite', 'evenements']) {
+        await txn.delete(table, where: 'profil_id = ?', whereArgs: [profilId]);
+      }
+      await txn.delete('profils', where: 'id = ?', whereArgs: [profilId]);
+    });
   }
 
   @override

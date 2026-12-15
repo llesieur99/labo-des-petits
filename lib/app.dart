@@ -50,6 +50,7 @@ class _JeuxEnfantsAppState extends State<JeuxEnfantsApp>
   /// arrière-plan, la voix se coupe.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) widget.shell.actualiserTemps();
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
       widget.say.stopper();

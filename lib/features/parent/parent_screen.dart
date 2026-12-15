@@ -130,7 +130,9 @@ class _ParentScreenState extends State<ParentScreen> {
             _SectionEnfant(
               profil: profil,
               reglages: reglages,
-              onChangement: () => setState(() {}),
+              onChangement: () {
+                if (mounted) shell.actualiserTemps();
+              },
             ),
           const SizedBox(height: 8),
           _Section(
@@ -321,9 +323,17 @@ class _SectionEnfant extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                'Joué aujourd\'hui : $minutes min',
+                'Joué aujourd\'hui : $minutes min${limite > 0 ? ' sur ${limite + reglages.bonus(profil.id!)}' : ''}',
                 style: const TextStyle(fontSize: 16, color: Palette.encreDouce),
               ),
+              if (limite > 0)
+                TextButton(
+                  onPressed: () async {
+                    await reglages.prolonger(profil.id!);
+                    onChangement();
+                  },
+                  child: const Text('Ajouter 5 min aujourd’hui'),
+                ),
               TextButton(
                 onPressed: () async {
                   await reglages.remettreTempsAZero(profil.id!);
@@ -380,7 +390,7 @@ class _SectionEnfant extends StatelessWidget {
                 ),
               ),
               TextButton(
-                onPressed: () => _confirmerSuppression(context, depot),
+                onPressed: () => _confirmerSuppression(context),
                 child: const Text(
                   'Supprimer ce profil',
                   style: TextStyle(color: Color(0xFFB3543C)),
@@ -416,19 +426,15 @@ class _SectionEnfant extends StatelessWidget {
     onChangement();
   }
 
-  Future<void> _confirmerSuppression(
-    BuildContext context,
-    DepotProgression depot,
-  ) async {
+  Future<void> _confirmerSuppression(BuildContext context) async {
     final ok = await _confirmer(
       context,
       'Supprimer ${profil.nom} ?',
       'Tout sera effacé. Cette action ne peut pas être annulée.',
     );
     if (ok != true) return;
-    await depot.supprimerProfil(profil.id!);
     if (context.mounted) {
-      await context.read<ShellController>().rafraichirProfils();
+      await context.read<ShellController>().supprimerProfil(profil.id!);
     }
   }
 

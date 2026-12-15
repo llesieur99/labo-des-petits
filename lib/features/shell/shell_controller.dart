@@ -38,6 +38,17 @@ class ShellController extends ChangeNotifier {
 
   Future<void> rafraichirProfils() async {
     profils = await depot.profils();
+    if (!profils.any((p) => p.id == profilActif?.id)) profilActif = null;
+    notifyListeners();
+  }
+
+  Future<void> supprimerProfil(int id) async {
+    await depot.supprimerProfil(id);
+    await reglages.oublierProfil(id);
+    await rafraichirProfils();
+  }
+
+  void actualiserTemps() {
     notifyListeners();
   }
 
@@ -53,6 +64,7 @@ class ShellController extends ChangeNotifier {
       avatar: avatar,
       ageDeclare: age,
     );
+    await reglages.oublierProfil(profil.id!);
     await rafraichirProfils();
     await choisirProfil(profil);
   }
@@ -61,10 +73,6 @@ class ShellController extends ChangeNotifier {
   bool peutJouer(Profil profil) => reglages.peutJouer(profil.id!);
 
   /// Minutes restantes avant la limite, ou null si illimité.
-  int? minutesRestantes(Profil profil) {
-    final limite = reglages.limiteMinutes(profil.id!);
-    if (limite <= 0) return null;
-    final restant = limite - reglages.minutesAujourdhui(profil.id!);
-    return restant < 0 ? 0 : restant;
-  }
+  int? minutesRestantes(Profil profil) =>
+      reglages.tempsRestant(profil.id!)?.inMinutes;
 }

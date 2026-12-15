@@ -634,61 +634,80 @@ class MoteurRythmeEtat extends State<MoteurRythme> {
 
   // ── bercement : le monstre sur son lit ──
   Widget _vueBercement(DonneesRythme donnees) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 4),
-          child: _BarreSommeil(sommeil: _sommeil, objectif: _sommeilObjectif),
-        ),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, dispo) {
-              final l = dispo.maxWidth.isFinite ? dispo.maxWidth : 360.0;
-              final h = dispo.maxHeight.isFinite ? dispo.maxHeight : 320.0;
-              return Center(
-                child: _Lit(
-                  largeur: l,
-                  hauteur: h,
-                  enfant: _leMonstre(math.min(l * 0.34, h * 0.52)),
+    final lit = Expanded(
+      child: LayoutBuilder(
+        builder: (context, dispo) {
+          final l = dispo.maxWidth.isFinite ? dispo.maxWidth : 360.0;
+          final h = dispo.maxHeight.isFinite ? dispo.maxHeight : 320.0;
+          return Center(
+            child: _Lit(
+              largeur: l,
+              hauteur: h,
+              enfant: _leMonstre(math.min(l * 0.34, h * 0.52)),
+            ),
+          );
+        },
+      ),
+    );
+    final caresse = CibleTactile(
+      key: const ValueKey('rythme.caresse'),
+      onTap: _caresser,
+      tailleMin: 140,
+      semantique: 'la caresse',
+      child: SizedBox(
+        width: 160,
+        height: 160,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            SizedBox(
+              key: const ValueKey('rythme.attenteCaresse'),
+              width: 154,
+              height: 154,
+              child: CircularProgressIndicator(
+                value: ((_ecouleMs - _dernierTapMs) / _tapLentMs).clamp(
+                  0.0,
+                  1.0,
                 ),
-              );
-            },
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 18),
-          child: CibleTactile(
-            key: const ValueKey('rythme.caresse'),
-            onTap: _caresser,
-            tailleMin: 140,
-            semantique: 'la caresse',
-            child: SizedBox(
-              width: 160,
-              height: 160,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  SizedBox(
-                    key: const ValueKey('rythme.attenteCaresse'),
-                    width: 154,
-                    height: 154,
-                    child: CircularProgressIndicator(
-                      value: ((_ecouleMs - _dernierTapMs) / _tapLentMs).clamp(
-                        0.0,
-                        1.0,
-                      ),
-                      strokeWidth: 6,
-                      color: Palette.verdure,
-                      backgroundColor: Palette.cremeFonce,
-                    ),
-                  ),
-                  const _Nuage(taille: 148),
-                ],
+                strokeWidth: 6,
+                color: Palette.verdure,
+                backgroundColor: Palette.cremeFonce,
               ),
             ),
-          ),
+            const _Nuage(taille: 148),
+          ],
         ),
-      ],
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, espace) {
+        final compact = espace.maxHeight < 340;
+        final barre = _BarreSommeil(
+          sommeil: _sommeil,
+          objectif: _sommeilObjectif,
+        );
+        if (compact) {
+          return Row(
+            children: [
+              Expanded(child: Column(children: [barre, lit])),
+              SizedBox(
+                width: 156,
+                child: FittedBox(fit: BoxFit.scaleDown, child: caresse),
+              ),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 12, bottom: 4),
+              child: barre,
+            ),
+            lit,
+            Padding(padding: const EdgeInsets.only(bottom: 18), child: caresse),
+          ],
+        );
+      },
     );
   }
 

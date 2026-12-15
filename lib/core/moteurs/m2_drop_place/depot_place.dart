@@ -556,7 +556,11 @@ class _MoteurDepotPlaceState extends State<MoteurDepotPlace>
     }
 
     var hauteur = lignes * (cote + mot) + 20 * (lignes - 1);
-    final plafond = hauteurMax * 0.55;
+    // Garder au moins 80 points pour le dépôt et 18 pour la progression.
+    final plafond = math.min(
+      hauteurMax * 0.55,
+      math.max(80.0, hauteurMax - 98),
+    );
     if (hauteur > plafond) {
       cote = math.max(80.0, (plafond - 20 * (lignes - 1)) / lignes - mot);
       hauteur = lignes * (cote + mot) + 20 * (lignes - 1);
@@ -708,7 +712,7 @@ class _CarteEmplacement extends StatelessWidget {
               if ((bac && contraintes.maxWidth > contraintes.maxHeight * 2) ||
                   (!bac &&
                       contraintes.maxHeight < 100 &&
-                      contraintes.maxWidth > contraintes.maxHeight)) {
+                      contraintes.maxWidth >= contraintes.maxHeight + 48)) {
                 final cote = math.min(80.0, contraintes.maxHeight);
                 return Row(
                   children: [
@@ -724,9 +728,14 @@ class _CarteEmplacement extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (afficherMot)
-                            _Mot(
-                              texte: entree?.texte ?? emplacement.concept,
-                              taille: 22,
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: _Mot(
+                                  texte: entree?.texte ?? emplacement.concept,
+                                  taille: 22,
+                                ),
+                              ),
                             ),
                           if (poses.isNotEmpty)
                             _rangeePoses(math.min(24, cote * 0.4)),

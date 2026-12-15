@@ -14,7 +14,8 @@ class Reglages {
 
   final SharedPreferences _prefs;
 
-  Reglages(this._prefs);
+  Reglages(this._prefs, {this.horloge = DateTime.now});
+  final DateTime Function() horloge;
 
   static Future<Reglages> charger() async =>
       Reglages(await SharedPreferences.getInstance());
@@ -66,33 +67,70 @@ class Reglages {
   Future<void> setLimiteMinutes(int profilId, int minutes) =>
       _prefs.setInt('limite.$profilId', minutes);
 
-  /// Minutes déjà jouées aujourd'hui par cet enfant (remises à zéro à minuit).
-  int minutesAujourdhui(int profilId) {
-    final jour = _prefs.getString('jour.$profilId');
-    if (jour != _aujourdHui) return 0;
-    return _prefs.getInt('minutes.$profilId') ?? 0;
+  String get _jour {
+    final date = horloge();
+    return '${date.year}-${date.month}-${date.day}';
   }
 
-  Future<void> ajouterMinutes(int profilId, int minutes) async {
-    final deja = minutesAujourdhui(profilId);
-    await _prefs.setString('jour.$profilId', _aujourdHui);
-    await _prefs.setInt('minutes.$profilId', deja + minutes);
+  Duration tempsJoue(int id) {
+    final valeur = _prefs.getStringList('temps.$id');
+    if (valeur != null) {
+      return valeur.first == _jour
+          ? Duration(milliseconds: int.parse(valeur.last))
+          : Duration.zero;
+    }
+    // Compatibilité avec les compteurs de la version 1.3.
+    return Duration(
+      minutes: _prefs.getString('jour.$id') == _jour
+          ? _prefs.getInt('minutes.$id') ?? 0
+          : 0,
+    );
   }
 
-  Future<void> remettreTempsAZero(int profilId) async {
-    await _prefs.remove('minutes.$profilId');
-    await _prefs.remove('jour.$profilId');
+  int minutesAujourdhui(int id) => tempsJoue(id).inMinutes;
+
+  Future<void> ajouterTemps(int id, Duration duree) async {
+    if (duree <= Duration.zero) return;
+    final total = tempsJoue(id) + duree;
+    await _prefs.setStringList('temps.$id', [_jour, '${total.inMilliseconds}']);
   }
 
-  /// Vrai si l'enfant a encore le droit de jouer.
-  bool peutJouer(int profilId) {
-    final limite = limiteMinutes(profilId);
-    if (limite <= 0) return true;
-    return minutesAujourdhui(profilId) < limite;
+  Future<void> ajouterMinutes(int id, int minutes) =>
+      ajouterTemps(id, Duration(minutes: minutes));
+
+  int bonus(int id) => _prefs.getString('jourBonus.$id') == _jour
+      ? _prefs.getInt('bonus.$id') ?? 0
+      : 0;
+
+  Future<void> prolonger(int id) async {
+    final minutes = bonus(id) + 5;
+    await _prefs.setInt('bonus.$id', minutes);
+    await _prefs.setString('jourBonus.$id', _jour);
   }
 
-  String get _aujourdHui {
-    final maintenant = DateTime.now();
-    return '${maintenant.year}-${maintenant.month}-${maintenant.day}';
+  Future<void> remettreTempsAZero(int id) async {
+    for (final cle in ['temps', 'minutes', 'jour', 'bonus', 'jourBonus']) {
+      await _prefs.remove('$cle.$id');
+    }
   }
+
+  Future<void> oublierProfil(int id) async {
+    await remettreTempsAZero(id);
+    await _prefs.remove('limite.$id');
+    if (profilActifId == id) await _prefs.remove(_cleProfilActif);
+    for (final cle in _prefs.getKeys().where(
+      (k) => k.startsWith('guide.v1.$id.'),
+    )) {
+      await _prefs.remove(cle);
+    }
+  }
+
+  Duration? tempsRestant(int id) {
+    final limite = limiteMinutes(id);
+    if (limite <= 0) return null;
+    final restant = Duration(minutes: limite + bonus(id)) - tempsJoue(id);
+    return restant.isNegative ? Duration.zero : restant;
+  }
+
+  bool peutJouer(int id) => tempsRestant(id) != Duration.zero;
 }

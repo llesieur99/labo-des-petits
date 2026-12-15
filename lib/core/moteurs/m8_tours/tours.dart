@@ -141,6 +141,37 @@ class _EspaceToursState extends State<_EspaceTours> {
         // Deux demi-écrans conviennent à la tablette. Sur un téléphone,
         // le jeu garde toute sa largeur et l'attente devient un bandeau.
         final compact = place.maxWidth < 600;
+        if (place.maxHeight < 300) {
+          return Row(
+            children: [
+              if (premierJoue) _moitie(true, gauche: true),
+              SizedBox(
+                width: 88,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Semantics(
+                      label: premierJoue ? 'Premier joueur' : 'Deuxième joueur',
+                      child: Icon(
+                        premierJoue
+                            ? Icons.arrow_back_rounded
+                            : Icons.arrow_forward_rounded,
+                        size: 40,
+                        color: Palette.verdure,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.waving_hand_rounded,
+                      size: 36,
+                      color: Palette.corail,
+                    ),
+                  ],
+                ),
+              ),
+              if (!premierJoue) _moitie(true, gauche: false),
+            ],
+          );
+        }
         return Column(
           children: [
             _BandeauTour(premierJoue: premierJoue),
