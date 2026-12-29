@@ -1,4 +1,6 @@
-Labo des Petits 1.4.0 (14) — éléments à tester
+Labo des Petits 1.4.0 (15) — éléments à tester
+
+Ajoutez un deuxième profil depuis « Qui joue ? ». Vérifiez que le formulaire se ferme et que le nouvel accueil apparaît. Avec le texte doublé, vérifiez le défilement en portrait et en paysage.
 
 Retrouvez le dernier jeu de chaque profil sur l’accueil. Touchez les collants du mur pour écouter comment les gagner. Dans l’espace parent, vérifiez le niveau sur huit, les parties terminées et le temps disponible.
 

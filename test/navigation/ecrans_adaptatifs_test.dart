@@ -50,6 +50,8 @@ void main() {
           (nom: 'appstore-ipad', taille: const Size(1032, 1376), texte: 1.0),
         ]
       : [
+          (nom: 'compact-portrait', taille: const Size(320, 568), texte: 2.0),
+          (nom: 'compact-paysage', taille: const Size(568, 320), texte: 2.0),
           (nom: 'petit', taille: const Size(320, 568), texte: 1.0),
           (nom: 'iphone', taille: const Size(390, 844), texte: 1.0),
           (nom: 'grand-texte', taille: const Size(390, 844), texte: 2.0),
@@ -62,7 +64,10 @@ void main() {
             ? [for (final f in Famille.values) 'famille-${f.id}']
             : [
                 'accueil',
-                'langage',
+                if (format.nom.startsWith('compact-'))
+                  for (final f in Famille.values) 'famille-${f.id}'
+                else
+                  'langage',
                 'profils',
                 'creation',
                 'collants',
@@ -78,7 +83,7 @@ void main() {
       ) async {
         tester.view.physicalSize = format.taille;
         tester.view.devicePixelRatio = 1;
-        final marges = format.nom == 'paysage'
+        final marges = format.taille.width > format.taille.height
             ? const FakeViewPadding(left: 44, right: 44, bottom: 21)
             : const FakeViewPadding(top: 47, bottom: 34);
         tester.view.padding = marges;

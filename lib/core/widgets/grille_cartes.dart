@@ -8,10 +8,14 @@ class GrilleCartes extends StatelessWidget {
   final List<Widget> enfants;
   final double largeurMin;
   final EdgeInsets padding;
+  final Widget? entete;
+  final Widget? pied;
 
   const GrilleCartes({
     super.key,
     required this.enfants,
+    this.entete,
+    this.pied,
     this.largeurMin = 280,
     this.padding = const EdgeInsets.all(16),
   });
@@ -28,14 +32,28 @@ class GrilleCartes extends StatelessWidget {
         4,
       );
       final cote = (largeur - espace * (colonnes - 1)) / colonnes;
-      return SingleChildScrollView(
-        padding: padding,
-        child: Wrap(
-          spacing: espace,
-          runSpacing: espace,
-          children: [
-            for (final enfant in enfants) SizedBox(width: cote, child: enfant),
-          ],
+      return Scrollbar(
+        thumbVisibility: true,
+        child: SingleChildScrollView(
+          primary: true,
+          padding: padding,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: espace,
+            children: [
+              ?entete,
+              Wrap(
+                spacing: espace,
+                runSpacing: espace,
+                children: [
+                  for (final enfant in enfants)
+                    SizedBox(width: cote, child: enfant),
+                ],
+              ),
+              ?pied,
+            ],
+          ),
         ),
       );
     },

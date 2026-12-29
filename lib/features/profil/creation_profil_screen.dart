@@ -45,7 +45,12 @@ class _CreationProfilScreenState extends State<CreationProfilScreen> {
     if (nom.isEmpty || _enCours) return;
     setState(() => _enCours = true);
     await context.read<ShellController>().creerProfil(nom, _avatar, _age);
-    // Le shell bascule tout seul sur l'accueil ou le choix de profil.
+    // Seul le premier profil est créé directement dans le portail.
+    if (mounted &&
+        !widget.premier &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -170,7 +175,7 @@ class _CreationProfilScreenState extends State<CreationProfilScreen> {
             Center(
               child: CibleTactile(
                 semantique: 'C\'est parti',
-                onTap: _nom.text.trim().isEmpty ? null : _creer,
+                onTap: _enCours || _nom.text.trim().isEmpty ? null : _creer,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 40,

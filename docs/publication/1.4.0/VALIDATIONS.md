@@ -22,14 +22,14 @@ Pour chaque jeu essayé, noter en privé le jeu, le geste, le résultat (autonom
 
 [Navigation et VoiceOver](https://github.com/llesieur99/labo-des-petits/issues/6) · [Validation iOS](https://github.com/llesieur99/labo-des-petits/issues/18)
 
-La copie de développement 1.4.0 (14) a été relue dans la liste des applications de chaque appareil après installation. Sur iPhone 15 Pro (iOS 27.3), elle remplace la 1.3.0 (11) sans désinstallation. Sur iPad Pro 11 pouces M4 (iPadOS 27.2), elle a été installée sur un appareil où l’application était absente. Après déverrouillage et ouverture manuelle, deux contrôles successifs ont confirmé le processus de l’application sur chaque appareil. La présence du processus ne prouve pas la conservation des profils ni le fonctionnement des gestes.
+La copie de développement 1.4.0 (14) a été relue dans la liste des applications de chaque appareil après installation. Sur iPhone 15 Pro (iOS 27.3), elle remplace la 1.3.0 (11) sans désinstallation. Sur iPad Pro 11 pouces M4 (iPadOS 27.2), elle a été installée sur un appareil où l’application était absente. Après déverrouillage et ouverture manuelle, deux contrôles successifs ont confirmé le processus de l’application sur chaque appareil. Le propriétaire confirme la conservation des profils, niveaux et collants sur iPhone et le fonctionnement du premier profil sur iPad. Ces observations concernent la compilation 14. Le fonctionnement des gestes et du son reste à contrôler séparément.
 
 Consigner le modèle, la version du système, la version et le numéro de compilation testés. Pour une installation neuve, utiliser un appareil de test sans données à préserver. Pour une mise à jour, garder l’installation précédente et comparer les résultats avant et après. Ne jamais désinstaller une copie personnelle pour simuler une première ouverture.
 
 | Contrôle | iPhone | iPad |
 |---|---|---|
-| Installation neuve, formulaire et création du premier profil | À faire sur appareil de test | Installation confirmée, premier profil à vérifier |
-| Mise à jour depuis 1.3.0, niveaux, étoiles, collants et réglages conservés | Mise à jour installée, données à vérifier | À faire sur appareil de test |
+| Installation neuve, formulaire et création du premier profil | À faire sur appareil de test | Installation et premier profil confirmés (14) |
+| Mise à jour depuis 1.3.0, niveaux, étoiles, collants et réglages conservés | Profils, niveaux et collants confirmés (14), réglages à vérifier | À faire sur appareil de test |
 | Mode avion dès le lancement, voix et sons, répétition de la consigne | À faire | À faire |
 | Micro désactivé par le parent, puis refusé par le système, jeu possible dans les deux cas | À faire | À faire |
 | Micro autorisé, essai par un adulte, réécoute et fin de séance | À faire | À faire |
