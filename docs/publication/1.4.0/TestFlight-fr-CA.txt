@@ -1,4 +1,6 @@
-Labo des Petits 1.4.0 (15) — éléments à tester
+Labo des Petits 1.4.0 (16) — éléments à tester
+
+Dans La graine, tournez l’appareil pendant la croissance de la plante et revenez en portrait. Vérifiez que la plante reste visible et que la même question est toujours proposée.
 
 Ajoutez un deuxième profil depuis « Qui joue ? ». Vérifiez que le formulaire se ferme et que le nouvel accueil apparaît. Avec le texte doublé, vérifiez le défilement en portrait et en paysage.
 

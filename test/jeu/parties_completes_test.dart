@@ -94,20 +94,35 @@ void main() {
                     as JeuController;
             final partie = controleur();
             expect(partie.niveau.numero, etape);
-            if (activite.moteur != Moteur.scene) {
-              tester.binding.handleAppLifecycleStateChanged(
-                AppLifecycleState.inactive,
-              );
+            final premiereManche = partie.manche;
+            final portrait = tester.view.physicalSize;
+            // Changer les contraintes sans recréer la route ni le moteur.
+            if (etape == 1 || etape == 8) {
+              tester.view.physicalSize = portrait.flipped;
               await tester.pump();
-              expect(partie.enPause, isTrue);
-              await tester.pump(const Duration(seconds: 2));
-              expect(await depot.evenements(profil.id!), isEmpty);
-              tester.binding.handleAppLifecycleStateChanged(
-                AppLifecycleState.resumed,
-              );
+              expect(tester.takeException(), isNull);
+              expect(controleur(), same(partie));
+              expect(partie.manche, same(premiereManche));
+            }
+            tester.binding.handleAppLifecycleStateChanged(
+              AppLifecycleState.inactive,
+            );
+            await tester.pump();
+            expect(partie.enPause, isTrue);
+            await tester.pump(const Duration(seconds: 2));
+            expect(await depot.evenements(profil.id!), isEmpty);
+            tester.binding.handleAppLifecycleStateChanged(
+              AppLifecycleState.resumed,
+            );
+            await tester.pump();
+            await tester.pump(const Duration(milliseconds: 100));
+            expect(partie.enPause, isFalse);
+            if (etape == 1 || etape == 8) {
+              tester.view.physicalSize = portrait;
               await tester.pump();
-              await tester.pump(const Duration(milliseconds: 100));
-              expect(partie.enPause, isFalse);
+              expect(controleur(), same(partie));
+              expect(partie.manche, same(premiereManche));
+              expect(partie.itemsFaits, 0);
             }
             for (var i = 0; i < partie.itemsTotal; i++) {
               expect(

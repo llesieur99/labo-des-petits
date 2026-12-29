@@ -1236,8 +1236,10 @@ class _DecorGraineEtat extends State<_DecorGraine> {
                       ],
                     ),
                   ),
-                  // La tige : sa hauteur est l'animation du moteur.
+                  // Animer la croissance, sans interpoler depuis l’ancienne
+                  // hauteur de l’écran lors d’une rotation.
                   AnimatedContainer(
+                    key: ValueKey(sol),
                     duration: const Duration(milliseconds: 350),
                     curve: Curves.easeOut,
                     width: 10,
@@ -1258,8 +1260,8 @@ class _DecorGraineEtat extends State<_DecorGraine> {
                     duration: const Duration(milliseconds: 300),
                     opacity: _pousse == 0 ? 1 : 0,
                     child: Container(
-                      width: 22,
-                      height: 15,
+                      width: math.min(22, sol * 0.18),
+                      height: math.min(15, sol * 0.12),
                       decoration: const BoxDecoration(
                         color: Color(0xFF6B4A2E),
                         borderRadius: BorderRadius.all(

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeux_enfants/core/parent/reglages.dart';
@@ -13,6 +14,44 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  test(
+    'Le premier profil persiste sur disque après fermeture et réouverture',
+    () async {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+      final dossier = await Directory.systemTemp.createTemp('labo-profil-');
+      final chemin = '${dossier.path}/profil.db';
+      addTearDown(() => dossier.delete(recursive: true));
+      final depot = DepotSqlite(cheminBase: chemin);
+      await depot.initialiser();
+      final shell = ShellController(
+        depot: depot,
+        reglages: await Reglages.charger(),
+      );
+      await shell.initialiser();
+      expect(shell.profils, isEmpty);
+      await shell.creerProfil('Test', 'lapin', 6);
+      final id = shell.profilActif!.id!;
+      shell.dispose();
+      await depot.fermer();
+
+      final nouveau = DepotSqlite(cheminBase: chemin);
+      await nouveau.initialiser();
+      addTearDown(nouveau.fermer);
+      final relance = ShellController(
+        depot: nouveau,
+        reglages: await Reglages.charger(),
+      );
+      addTearDown(relance.dispose);
+      await relance.initialiser();
+      final profil = relance.profils.single;
+      expect(relance.profilActif, same(profil));
+      expect(profil.id, id);
+      expect(profil.nom, 'Test');
+      expect(profil.avatar, 'lapin');
+      expect(profil.ageDeclare, 6);
+    },
+  );
   test(
     'temps fractionné, reprise du compteur 1.3 et changement de jour',
     () async {
