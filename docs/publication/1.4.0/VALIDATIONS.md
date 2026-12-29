@@ -28,7 +28,15 @@ La compilation 15 a remplacé la 14 sur les deux appareils sans désinstallation
 
 Sur la compilation 16, un test Xcode sur chaque appareil a ouvert La graine, tourné l’écran, envoyé l’application en arrière-plan puis vérifié au retour la présence des mêmes choix et des commandes Répéter et Quitter. La rubrique Langage a aussi été parcourue par ses commandes accessibles. Écouter le titre a laissé la rubrique ouverte et Jouer a lancé La bouche à sons. Le bouton « J’ai essayé » était accessible sans micro, y compris après réouverture de la démonstration. Aucune permission de l’appareil n’a été modifiée pour ce test.
 
-Sur iPad, le profil fictif créé avec la compilation 16 a été retrouvé à l’accueil après installation de la 17. L’audit automatisé d’Apple ne signale plus de zone de défilement sans description dans Langage. Une alerte de taille de cible en bordure de la liste disparaît après défilement. Les contrôles de libellés ne prouvent pas la qualité de la lecture avec VoiceOver.
+### Compilation 17
+
+- **iPad** — Le profil fictif créé avec la compilation 16 a été retrouvé à l’accueil. Dans La bouche à sons, le compteur de la carte a été vérifié à trois collants, puis à quatre après cinq parties selon le bilan parent. Les deux valeurs ont été relues après fermeture complète et relance. Le parcours de rotation et de reprise de La graine a également été rejoué.
+- **iPhone** — La version installée a été vérifiée après déverrouillage. La rotation et la reprise de La graine ont conservé les mêmes choix et les commandes de répétition et de sortie. L’audit Xcode des zones tactiles, descriptions, textes coupés et attributs d’accessibilité n’a signalé aucune anomalie sur les écrans testés (accueil, Langage, La bouche à sons et démonstration).
+- **Défilement sur iPad** — Dans Langage, la dernière commande audio présentait seulement 18 points de hauteur visible au bord de l’écran. Après défilement, elle mesurait 80 points et l’alerte disparaissait. Les douze boutons de lancement et d’écoute ont chacun été mesurés à au moins 80 points une fois visibles. Un défilement explicite peut être nécessaire pour atteindre la dernière rangée.
+- **VoiceOver** — Le service de test de Xcode a vérifié sur iPhone et iPad les douze annonces de lancement et d’écoute des six jeux de Langage, les quatre commandes de La bouche à sons et les deux commandes de sa démonstration. Sur iPhone, le test a attendu la fin du défilement avant de toucher la carte. Sur chaque appareil, VoiceOver a aussi annoncé les repères de ligne et de colonne de peinture, une tache du papillon, « Suivre le tracé » et les deux personnages du théâtre. Ces annonces ne démontrent pas la réalisation de chaque geste avec VoiceOver. Les tests ont rétabli l’état initial du lecteur d’écran.
+- **Son** — Les 990 clips vocaux et les huit sons de la copie de développement ont été décodés sur le Mac. L’écoute en mode avion reste à confirmer sur les appareils. La commande « J’ai essayé » a été vérifiée sans solliciter la permission du microphone.
+
+### Points à terminer
 
 Consigner le modèle, la version du système, la version et le numéro de compilation testés. Pour une installation neuve, utiliser un appareil de test sans données à préserver. Pour une mise à jour, garder l’installation précédente et comparer les résultats avant et après. Ne jamais désinstaller une copie personnelle pour simuler une première ouverture.
 
@@ -37,10 +45,10 @@ Consigner le modèle, la version du système, la version et le numéro de compil
 | Installation neuve, formulaire et création du premier profil | À faire sur appareil de test | Installation (14), création (16) et réouverture (17) confirmées |
 | Mise à jour depuis 1.3.0, niveaux, étoiles, collants et réglages conservés | Profils, niveaux et collants confirmés (14), réglages à vérifier | À faire sur appareil de test |
 | Mode avion dès le lancement, voix et sons, répétition de la consigne | À faire | À faire |
-| Micro désactivé par le parent, puis refusé par le système, jeu possible dans les deux cas | Commande sans micro (16), refus système à tester | Commande sans micro (16), refus système à tester |
+| Micro désactivé par le parent, puis refusé par le système, jeu possible dans les deux cas | Commande sans micro (17), refus système à tester | Commande sans micro (17), refus système à tester |
 | Micro autorisé, essai par un adulte, réécoute et fin de séance | À faire | À faire |
-| Rotation pendant une manche, texte agrandi, titre long, commandes atteignables | Rotation en manche (16), grand texte à vérifier | Rotation en manche (16), grand texte à vérifier |
-| Pause, reprise, limite atteinte, prolongation et changement de joueur | Pause et reprise (16), limites et profils à tester | Pause et reprise (16), limites et profils à tester |
-| VoiceOver, choix et écoute distincts, guide, retour, tracé, zones de peinture, déplacements au théâtre | À faire | À faire |
+| Rotation pendant une manche, texte agrandi, titre long, commandes atteignables | Rotation en manche (17), grand texte à vérifier | Rotation en manche (17), grand texte à vérifier |
+| Pause, reprise, limite atteinte, prolongation et changement de joueur | Pause et reprise (17), limites et profils à tester | Pause et reprise (17), limites et profils à tester |
+| VoiceOver, choix et écoute distincts, guide, retour, tracé, zones de peinture, déplacements au théâtre | Annonces vérifiées (17), gestes à tester | Annonces vérifiées (17), gestes à tester |
 
 Rétablir les réglages d’origine après les essais. Les résultats de simulation et les tests automatisés sont consignés dans le ticket 18. Ils ne remplissent aucune case de ce tableau. La diffusion TestFlight et la soumission à l’App Store font chacune l’objet d’une décision distincte.
