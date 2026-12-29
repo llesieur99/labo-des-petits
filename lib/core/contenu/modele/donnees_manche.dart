@@ -66,6 +66,9 @@ class EtapeScene {
   final bool montrerAvant;
   final int observationMs;
 
+  /// Retour oral qui accompagne le résultat affiché avant la suite.
+  final String? retourCle;
+
   /// Nom de l'état visuel à afficher APRÈS la réussite
   /// (le moteur Scene connaît les dessins de chaque décor).
   final String? visuel;
@@ -77,6 +80,7 @@ class EtapeScene {
     this.autresBonnesOptions = const [],
     this.montrerAvant = false,
     this.observationMs = 700,
+    this.retourCle,
     this.visuel,
   });
 }

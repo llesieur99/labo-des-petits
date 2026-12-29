@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import '../support/commencer_guide.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +24,12 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  final manifeste = ManifesteAudio.depuisJson(
+    Deck.qc,
+    'antoine',
+    jsonDecode(File('assets/audio/qc/antoine/manifest.json').readAsStringSync())
+        as Map<String, dynamic>,
+  );
   for (final activite in catalogueActivites) {
     testWidgets('ouvrir ${activite.id} depuis sa rubrique', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -35,9 +43,12 @@ void main() {
       final shell = ShellController(depot: depot, reglages: reglages);
       await shell.initialiser();
       addTearDown(shell.dispose);
+      final lecteur = LecteurFactice();
       final say = SayKit(
-        repertoire: RepertoireClips.pourTest(Deck.qc, 'antoine', {}),
-        lecteur: LecteurFactice(),
+        repertoire: RepertoireClips.pourTest(Deck.qc, 'antoine', {
+          'qc/antoine': manifeste,
+        }),
+        lecteur: lecteur,
       );
       await tester.pumpWidget(
         MultiProvider(
@@ -70,6 +81,9 @@ void main() {
       await tester.ensureVisible(ecouter);
       await tester.tap(ecouter);
       await tester.pump();
+      expect(lecteur.sequencesJouees.last, [
+        manifeste.clips[activite.titreCle]!.cheminAsset,
+      ]);
       expect(
         find.byType(JeuScreen),
         findsNothing,

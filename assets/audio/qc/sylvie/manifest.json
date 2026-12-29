@@ -5,7 +5,7 @@
     "principale": "fr-CA-AntoineNeural",
     "secondaire": "fr-CA-SylvieNeural"
   },
-  "genere": "2026-12-29T02:19:21Z",
+  "genere": "2026-12-29T02:29:49Z",
   "clips": {
     "act.animal.titre": {
       "fichier": "qc/sylvie/consignes/animal/titre.mp3",
@@ -5927,6 +5927,132 @@
       "empreinte": "7aba5688",
       "statut": "genere",
       "octets": 24192,
+      "dureeMs": null
+    },
+    "retour.milo.1": {
+      "fichier": "qc/sylvie/retours/milo.1.mp3",
+      "texte": "Je peux jouer avec toi, s’il te plaît ? Ou bien, tu me prêtes ton ballon après ton tour ?",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "0da2aaf9",
+      "statut": "genere",
+      "octets": 44208,
+      "dureeMs": null
+    },
+    "retour.milo.2": {
+      "fichier": "qc/sylvie/retours/milo.2.mp3",
+      "texte": "Stop, je n’aime pas ça. Ou bien, fais attention à moi, s’il te plaît.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "c9b01069",
+      "statut": "genere",
+      "octets": 40032,
+      "dureeMs": null
+    },
+    "retour.milo.3": {
+      "fichier": "qc/sylvie/retours/milo.3.mp3",
+      "texte": "C’était mon tour. Ou bien, je passe après toi, d’accord ?",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "2ead86b2",
+      "statut": "genere",
+      "octets": 35280,
+      "dureeMs": null
+    },
+    "retour.milo.4": {
+      "fichier": "qc/sylvie/retours/milo.4.mp3",
+      "texte": "Papa, tu peux m’aider ? Ou bien, montre-moi comment fermer mon manteau, s’il te plaît.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "db1b5f83",
+      "statut": "genere",
+      "octets": 43920,
+      "dureeMs": null
+    },
+    "retour.milo.5": {
+      "fichier": "qc/sylvie/retours/milo.5.mp3",
+      "texte": "Non merci, pas de câlin. Ou bien, je préfère faire un signe de la main.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "61f3b649",
+      "statut": "genere",
+      "octets": 37728,
+      "dureeMs": null
+    },
+    "retour.milo.6": {
+      "fichier": "qc/sylvie/retours/milo.6.mp3",
+      "texte": "Je peux passer après toi ? Ou bien, préviens-moi quand tu as fini, s’il te plaît.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "61e84149",
+      "statut": "genere",
+      "octets": 41328,
+      "dureeMs": null
+    },
+    "retour.milo.7": {
+      "fichier": "qc/sylvie/retours/milo.7.mp3",
+      "texte": "Tu me prêtes ton crayon bleu, s’il te plaît ? Ou bien, je peux utiliser le bleu maintenant ?",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "99a72d9d",
+      "statut": "genere",
+      "octets": 42768,
+      "dureeMs": null
+    },
+    "retour.milo.8": {
+      "fichier": "qc/sylvie/retours/milo.8.mp3",
+      "texte": "Stop, ça suffit. Ou bien, je ne veux plus de chatouilles.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "40e59c32",
+      "statut": "genere",
+      "octets": 33984,
+      "dureeMs": null
+    },
+    "retour.milo.9": {
+      "fichier": "qc/sylvie/retours/milo.9.mp3",
+      "texte": "Tu peux me montrer la première pièce ? Ou bien, aide-moi à commencer, s’il te plaît.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "ae8d962e",
+      "statut": "genere",
+      "octets": 42048,
       "dureeMs": null
     },
     "saut.1": {

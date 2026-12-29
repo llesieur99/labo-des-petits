@@ -144,6 +144,7 @@ void main() {
               child: FinDePartie(
                 resume: const ResumePartie(items: 4, reussisDuPremierCoup: 4),
                 nouveauxCollants: 2,
+                nouveauSommet: true,
                 onRejouer: () {},
                 onRetour: () {},
               ),

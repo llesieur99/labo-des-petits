@@ -24,13 +24,14 @@ import '../support/jouer_manche.dart';
 void main() {
   for (final activite in catalogueActivites) {
     for (final age in [4, 5, 6, 7]) {
-      // Les étapes historiques et deux défis avancés doivent tous permettre
-      // une vraie partie complète, puis un rejeu sans état résiduel.
-      for (final etape in [1, 2, 3, 5, 8]) {
+      for (var etape = 1; etape <= 8; etape++) {
+        final compact = const [4, 6, 7].contains(etape);
         testWidgets(
           '${activite.id} $age ans étape $etape : partie complète, récompense, rejeu et retour',
           (tester) async {
-            tester.view.physicalSize = const Size(390, 844);
+            tester.view.physicalSize = compact
+                ? const Size(320, 568)
+                : const Size(390, 844);
             tester.view.devicePixelRatio = 1;
             addTearDown(tester.view.resetPhysicalSize);
             addTearDown(tester.view.resetDevicePixelRatio);
@@ -69,7 +70,7 @@ void main() {
                             builder: (_) => JeuScreen(
                               activite: activite,
                               profil: profil,
-                              alea: Random(47),
+                              alea: Random(compact ? 1526 : 47),
                             ),
                           ),
                         ),

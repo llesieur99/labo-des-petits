@@ -105,6 +105,7 @@ void main() {
             expect(e.visuel, 'passagers_$total');
           }
           expect(d.etapes.last.bonneOption, nombres[total - 1]);
+          expect(d.etapes.last.retourCle, 'lex.${nombres[total - 1]}');
         }
       }
     }
@@ -133,6 +134,7 @@ void main() {
             position += int.parse(e.narrationCle.split('.').last);
             expect(position, inInclusiveRange(1, 10));
             expect(e.visuel, 'grenouille_$position');
+            expect(e.retourCle, 'lex.${nombres[position - 1]}');
           }
           expect(d.etapes.last.bonneOption, nombres[position - 1]);
         }

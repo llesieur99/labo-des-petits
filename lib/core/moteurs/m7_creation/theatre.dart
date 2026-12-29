@@ -359,14 +359,30 @@ class _MoteurTheatreEtat extends State<MoteurTheatre>
       height: 56,
       child: Center(
         child: !_enregistre
-            ? const SizedBox.shrink()
+            ? Icon(
+                _phase == _Phase.rejeu
+                    ? Icons.play_circle_rounded
+                    : _rejouable
+                    ? Icons.check_circle_rounded
+                    : Icons.movie_creation_outlined,
+                key: const ValueKey('theatre.etat'),
+                color: Palette.verdure,
+                size: 34,
+                semanticLabel: _phase == _Phase.rejeu
+                    ? 'Relecture'
+                    : _rejouable
+                    ? 'Scène terminée'
+                    : 'Prêt à jouer',
+              )
             : AnimatedBuilder(
                 animation: _pulse,
                 builder: (context, _) {
                   final battement =
                       0.82 + 0.30 * Curves.easeInOut.transform(_pulse.value);
                   return Transform.scale(
-                    scale: battement,
+                    scale: MediaQuery.disableAnimationsOf(context)
+                        ? 1
+                        : battement,
                     child: Container(
                       width: 26,
                       height: 26,

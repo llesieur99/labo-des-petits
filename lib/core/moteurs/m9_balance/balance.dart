@@ -336,6 +336,25 @@ class _MoteurBalanceState extends State<MoteurBalance> {
 
     return LayoutBuilder(
       builder: (context, contraintes) {
+        if (contraintes.maxHeight < _hauteurBalanceMini + _coteFruitMin + 10 &&
+            contraintes.maxWidth >= 360) {
+          return Row(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (_, place) =>
+                      _scene(place.maxWidth, place.maxHeight),
+                ),
+              ),
+              SizedBox(
+                width: 100,
+                child: SingleChildScrollView(
+                  child: _reserveFruits(_coteFruitMin, 2),
+                ),
+              ),
+            ],
+          );
+        }
         final barre = _mesureBarre(
           contraintes.maxWidth,
           contraintes.maxHeight,

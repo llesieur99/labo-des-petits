@@ -49,7 +49,11 @@ Chaque jeu propose **huit niveaux par âge**. Sur la carte du jeu, l’enfant vo
 les collants qu’il a déjà gagnés et ceux qu’il lui reste à découvrir. Chaque
 profil garde sa propre progression.
 
+Chaque jeu offre quatre collants. Le drapeau récompense la première partie terminée, l’étoile une partie à deux étoiles ou plus, la coupe une partie sans erreur et le cœur cinq parties terminées. Les quatre collants peuvent être gagnés avant le niveau 8.
+
 ## Installer Labo des Petits
+
+Il faut un iPhone sous iOS 17 ou une version ultérieure, ou un iPad sous iPadOS 17 ou une version ultérieure.
 
 <p align="center">
   <a href="https://apps.apple.com/ca/app/labo-des-petits/id6823805357"><img src="docs/publication/presentation/qr-app-store.png" width="164" height="164" alt="Code QR vers la fiche canadienne de Labo des Petits sur l’App Store"></a>
@@ -74,6 +78,10 @@ Les captures montrent les écrans de l’application avec un profil et une progr
 ---
 
 ## Suivre les améliorations
+
+La version 1.4.0 est en préparation. [Voir les nouveautés](CHANGELOG.md).
+
+[Signaler un problème public sans donnée personnelle](https://github.com/llesieur99/labo-des-petits/issues/new/choose) · [Contacter le soutien en privé](https://le-sieur.ca/jeux-enfants/soutien.html)
 
 [Plan 1.4.0 en dix phases](docs/PLAN-1.4.0.md) · [Avancement sur GitHub](https://github.com/llesieur99/labo-des-petits/milestone/1)
 

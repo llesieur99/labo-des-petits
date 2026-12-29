@@ -143,6 +143,19 @@ void _ciblesTropPetites(WidgetTester tester) {
 }
 
 void main() {
+  testWidgets(
+    'deux touches avant le prochain rendu ne posent pas deux morceaux',
+    (tester) async {
+      await _monter(tester, FakeRappels(), _mancheAtelier);
+      await _prendre(tester, 'lion');
+      final carte = find.byKey(MoteurAtelier.cleOption('poisson'));
+      await tester.tap(carte);
+      await tester.tap(carte);
+      await tester.pump();
+      expect(_morceaux(tester).map((w) => w.concept), ['lion', 'poisson']);
+      expect(find.byKey(MoteurAtelier.cleOption('chat')), findsOneWidget);
+    },
+  );
   testWidgets('la flèche reprend le dernier morceau et rouvre son groupe', (
     tester,
   ) async {

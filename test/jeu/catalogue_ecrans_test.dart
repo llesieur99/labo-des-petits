@@ -163,8 +163,12 @@ void main() {
                 );
               }
               // Un centre dans les limites ne garantit pas que la commande
-              // reçoit les gestes. Jouer la première manche des 13 jeux ciblés.
+              // reçoit les gestes. Jouer la première manche des jeux ciblés.
               const jeuxCompacts = {
+                'balance',
+                'motcache',
+                'sialors',
+                'rimes',
                 'phrase',
                 'habiller',
                 'petit',

@@ -526,12 +526,12 @@ class MoteurRythmeEtat extends State<MoteurRythme> {
     }
 
     for (var i = 0; i < _nbSyllabes; i++) {
-      if (i < donnees.syllabesClips.length) {
-        await widget.rappels.dire(donnees.syllabesClips[i]);
-        if (!mounted || _fini || recitation != _recitation) return;
-      }
       setState(() => _position = i);
-      await _attendre(_delaiSaut);
+      await Future.wait([
+        _attendre(_delaiSaut),
+        if (i < donnees.syllabesClips.length)
+          widget.rappels.dire(donnees.syllabesClips[i]),
+      ]);
       if (!mounted || _fini || recitation != _recitation) return;
     }
 
@@ -675,6 +675,13 @@ class MoteurRythmeEtat extends State<MoteurRythme> {
               ),
             ),
             const _Nuage(taille: 148),
+            const IgnorePointer(
+              child: Icon(
+                Icons.touch_app_rounded,
+                size: 38,
+                color: Palette.encreDouce,
+              ),
+            ),
           ],
         ),
       ),
@@ -835,7 +842,10 @@ class MoteurRythmeEtat extends State<MoteurRythme> {
                             : ImageConcept(concept: animal, taille: taille),
                       ),
                       const SizedBox(height: 14),
-                      _PastilleEcho(essaiFait: _essaiFait),
+                      if (widget.micro == null && !_essaiFait)
+                        const _DemoEcho()
+                      else
+                        _PastilleEcho(essaiFait: _essaiFait),
                     ],
                   ),
                 ),
@@ -1276,7 +1286,24 @@ class _BoutonRond extends StatelessWidget {
   }
 }
 
-/// La pastille de l'écho : une oreille qui écoute, un cœur quand l'enfant a essayé.
+class _DemoEcho extends StatelessWidget {
+  const _DemoEcho();
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Écoute, imite le son puis touche le crochet',
+    child: const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.hearing_rounded, size: 42, color: Palette.ciel),
+        Icon(Icons.arrow_forward_rounded),
+        Icon(Icons.record_voice_over_rounded, size: 42, color: Palette.prune),
+        Icon(Icons.arrow_forward_rounded),
+        Icon(Icons.check_circle_rounded, size: 42, color: Palette.verdure),
+      ],
+    ),
+  );
+}
+
 class _PastilleEcho extends StatelessWidget {
   final bool essaiFait;
 

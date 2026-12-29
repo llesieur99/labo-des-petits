@@ -100,6 +100,7 @@ class _MoteurToileState extends State<MoteurToile> {
   String? _couleurActive;
 
   /// Les couleurs de mélange déjà nommées — une seule fois par manche.
+  List<String>? _dernierMelange;
   final Set<String> _melangesDits = <String>{};
 
   /// Le dernier point du doigt, en coordonnées cellules (0..16).
@@ -139,6 +140,7 @@ class _MoteurToileState extends State<MoteurToile> {
     final palette = _donnees?.palette ?? const <String>[];
     _couleurActive = palette.isEmpty ? null : palette.first;
     _melangesDits.clear();
+    _dernierMelange = null;
     _traitsPrecedents.clear();
     _dernierPoint = null;
     _cellulesDuTrait.clear();
@@ -258,6 +260,7 @@ class _MoteurToileState extends State<MoteurToile> {
     final cle = <String>[actuelle, couleur]..sort();
     final melange = donnees.melanges[cle.join('+')];
     if (melange == null) return couleur;
+    _dernierMelange = [actuelle, couleur, melange];
     if (_melangesDits.add(melange)) {
       unawaited(
         widget.rappels.dire(
@@ -361,6 +364,46 @@ class _MoteurToileState extends State<MoteurToile> {
         final cotePastille = (hauteurBandeau - 14).clamp(80.0, 88.0);
         return Column(
           children: [
+            if (donnees.melanges.isNotEmpty)
+              SizedBox(
+                height: math.min(42, contraintes.maxHeight * 0.14),
+                child: Builder(
+                  builder: (_) {
+                    final melange = _dernierMelange;
+                    if (melange == null) {
+                      return const Icon(
+                        Icons.palette_outlined,
+                        color: Palette.encreDouce,
+                      );
+                    }
+                    return FittedBox(
+                      child: Semantics(
+                        label:
+                            '${melange[0]} et ${melange[1]} donnent ${melange[2]}',
+                        child: Row(
+                          key: const ValueKey('toile.melange'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < 3; i++) ...[
+                              if (i > 0)
+                                Icon(
+                                  i == 1
+                                      ? Icons.add_rounded
+                                      : Icons.arrow_forward_rounded,
+                                ),
+                              Icon(
+                                Icons.circle,
+                                size: 34,
+                                color: _couleurToile(melange[i]),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             Expanded(
               child: Stack(
                 fit: StackFit.expand,
@@ -377,6 +420,7 @@ class _MoteurToileState extends State<MoteurToile> {
                           key: const ValueKey('toile.annuler'),
                           semantique: 'Annuler le dernier trait',
                           onTap: () => setState(() {
+                            _dernierMelange = null;
                             _grille = _traitsPrecedents.removeLast();
                             _dernierPoint = null;
                           }),
@@ -477,28 +521,47 @@ class _MoteurToileState extends State<MoteurToile> {
         color: Palette.cremeFonce,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
+      key: const ValueKey("toile.palette"),
       child: palette.isEmpty
           ? null
           : Center(
               child: LayoutBuilder(
-                builder: (context, contraintes) => SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minWidth: math.max(contraintes.maxWidth - 32, 0),
+                builder: (context, contraintes) => Row(
+                  children: [
+                    if (donnees.miroir)
+                      const Padding(
+                        padding: EdgeInsets.only(left: 8),
+                        child: Icon(
+                          Icons.palette_rounded,
+                          color: Palette.encreDouce,
+                          semanticLabel: 'Palette',
+                        ),
+                      ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: math.max(
+                              contraintes.maxWidth - (donnees.miroir ? 64 : 32),
+                              0,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              for (var i = 0; i < palette.length; i++) ...[
+                                if (i > 0) const SizedBox(width: 12),
+                                _pastille(palette[i], cote),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (var i = 0; i < palette.length; i++) ...[
-                          if (i > 0) const SizedBox(width: 12),
-                          _pastille(palette[i], cote),
-                        ],
-                      ],
-                    ),
-                  ),
+                  ],
                 ),
               ),
             ),

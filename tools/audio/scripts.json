@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "genere": "2026-12-29T02:19:21.689915Z",
+  "genere": "2026-12-29T02:29:48.756268Z",
   "deck": "qc",
   "voix": {
     "principale": "fr-CA-AntoineNeural",
@@ -40,6 +40,96 @@
     {
       "id": "collant.perseverance",
       "texte": "Termine cinq parties pour gagner le cœur.",
+      "categorie": "retour",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful"
+    },
+    {
+      "id": "retour.milo.1",
+      "texte": "Je peux jouer avec toi, s’il te plaît ? Ou bien, tu me prêtes ton ballon après ton tour ?",
+      "categorie": "retour",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful"
+    },
+    {
+      "id": "retour.milo.2",
+      "texte": "Stop, je n’aime pas ça. Ou bien, fais attention à moi, s’il te plaît.",
+      "categorie": "retour",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful"
+    },
+    {
+      "id": "retour.milo.3",
+      "texte": "C’était mon tour. Ou bien, je passe après toi, d’accord ?",
+      "categorie": "retour",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful"
+    },
+    {
+      "id": "retour.milo.4",
+      "texte": "Papa, tu peux m’aider ? Ou bien, montre-moi comment fermer mon manteau, s’il te plaît.",
+      "categorie": "retour",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful"
+    },
+    {
+      "id": "retour.milo.5",
+      "texte": "Non merci, pas de câlin. Ou bien, je préfère faire un signe de la main.",
+      "categorie": "retour",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful"
+    },
+    {
+      "id": "retour.milo.6",
+      "texte": "Je peux passer après toi ? Ou bien, préviens-moi quand tu as fini, s’il te plaît.",
+      "categorie": "retour",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful"
+    },
+    {
+      "id": "retour.milo.7",
+      "texte": "Tu me prêtes ton crayon bleu, s’il te plaît ? Ou bien, je peux utiliser le bleu maintenant ?",
+      "categorie": "retour",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful"
+    },
+    {
+      "id": "retour.milo.8",
+      "texte": "Stop, ça suffit. Ou bien, je ne veux plus de chatouilles.",
+      "categorie": "retour",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful"
+    },
+    {
+      "id": "retour.milo.9",
+      "texte": "Tu peux me montrer la première pièce ? Ou bien, aide-moi à commencer, s’il te plaît.",
       "categorie": "retour",
       "prosodie": {
         "rate": "-10%",

@@ -263,6 +263,12 @@ void _validerManche(
             '$ouManche : la narration « ${etape.narrationCle} » n\'est pas déclarée',
           );
         }
+        if (etape.retourCle != null &&
+            !clipsAutorises.contains(etape.retourCle)) {
+          problemes.add(
+            '$ouManche : retour oral non déclaré ${etape.retourCle}',
+          );
+        }
         if (etape.observationMs < 0) {
           problemes.add('$ouManche : durée d’observation négative');
         }

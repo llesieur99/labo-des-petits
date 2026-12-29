@@ -236,6 +236,110 @@ Rect _enveloppe(WidgetTester tester, Finder trouve) {
 
 void main() {
   testWidgets(
+    'les neuf ombres reprennent le dessin du bon objet en petit format',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 380);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final concept in [
+        'ballon',
+        'doudou',
+        'chat',
+        'sapin',
+        'bateau',
+        'pomme',
+        'maison',
+        'fleur',
+        'velo',
+      ]) {
+        for (final cote in ['gauche', 'droite']) {
+          await _pose(tester, 'ombre', 'lampe_$cote:$concept');
+          final ombre = find.byKey(cleOmbre);
+          expect(
+            find.descendant(of: ombre, matching: _image(concept)),
+            findsOneWidget,
+          );
+          final cadre = tester.getRect(ombre);
+          expect(cadre.left, greaterThanOrEqualTo(0));
+          expect(cadre.right, lessThanOrEqualTo(320));
+          expect(cadre.bottom, lessThanOrEqualTo(230));
+          expect(cadre.width, greaterThan(40));
+        }
+      }
+    },
+  );
+  testWidgets(
+    'deux erreurs font revoir la scène initiale puis les objets restants',
+    (tester) async {
+      const manche = Manche(
+        id: 'manque.test',
+        clipsConsigne: [],
+        donnees: DonneesScene(
+          decor: 'objets',
+          etapes: [
+            EtapeScene(
+              narrationCle: 'consigne.manque.e1',
+              visuel: 'objets:chat|ballon',
+              montrerAvant: true,
+            ),
+            EtapeScene(
+              narrationCle: 'consigne.manque.e3',
+              visuel: 'objets:chat',
+              montrerAvant: true,
+              options: ['2', '3'],
+              bonneOption: '2',
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        _scene(
+          MoteurScene(manche: manche, lexique: lexique, rappels: FakeRappels()),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+      expect(_image('ballon'), findsNothing);
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(_carte('3'));
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(_image('ballon'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(_image('ballon'), findsNothing);
+    },
+  );
+  testWidgets('les grands tas se comparent par paires sur petit écran', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 380);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pose(
+      tester,
+      'objets',
+      'objets:${List.filled(9, 'pomme').join("|")}//${List.filled(8, 'banane').join("|")}',
+    );
+    for (var i = 0; i < 9; i++) {
+      final a = tester.getRect(find.byKey(ValueKey('tas.0.$i')));
+      expect(a.top, greaterThanOrEqualTo(0));
+      expect(a.bottom, lessThanOrEqualTo(230));
+      if (i < 8) {
+        final b = tester.getRect(find.byKey(ValueKey('tas.1.$i')));
+        expect(a.center.dy, b.center.dy);
+        expect(a.center.dx + b.center.dx, closeTo(320, 0.01));
+      }
+    }
+  });
+  testWidgets('les répétitions du collier restent repérables', (tester) async {
+    await _pose(tester, 'perles', 'perles:rouge|bleu|rouge|bleu|rouge');
+    expect(find.byKey(const ValueKey('perles.groupe.0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('perles.groupe.2')), findsOneWidget);
+  });
+  testWidgets(
     'répéter attend la nouvelle narration avant de quitter la scène',
     (tester) async {
       final rappels = _RappelsNarration();
@@ -989,11 +1093,11 @@ void main() {
     expect(_aiguilleCos(tester, cleAiguilleHeure), closeTo(0, 0.001));
     expect(_aiguilleCos(tester, cleAiguilleMinute), closeTo(-1, 0.001));
 
-    // Sept heures et demie : la petite sur le 7, la grande sur le 6.
+    // Sept heures et demie : la petite entre le 7 et le 8, la grande sur le 6.
     await _pose(tester, 'horloge', 'heure_7demi');
     expect(
       _aiguilleCos(tester, cleAiguilleHeure),
-      closeTo(math.cos(30 * math.pi / 180), 0.001),
+      closeTo(math.cos(45 * math.pi / 180), 0.001),
     );
     expect(_aiguilleCos(tester, cleAiguilleMinute), closeTo(1, 0.001));
 
@@ -1164,8 +1268,8 @@ void main() {
   ) async {
     // Lampe à gauche : son ombre tombe à DROITE, grande et décalée.
     await _pose(tester, 'ombre', 'lampe_gauche:ballon');
-    expect(_image('ballon'), findsOneWidget);
-    final objetG = tester.getRect(_image('ballon'));
+    expect(_image('ballon'), findsNWidgets(2));
+    final objetG = tester.getRect(_image('ballon').last);
     final ombreG = tester.getRect(find.byKey(cleOmbre));
     final lampeG = tester.getRect(find.byKey(cleLampe));
     expect(lampeG.center.dx, lessThan(objetG.center.dx));
@@ -1174,7 +1278,7 @@ void main() {
 
     // Lampe à droite : l'ombre passe à GAUCHE.
     await _pose(tester, 'ombre', 'lampe_droite:ballon');
-    final objetD = tester.getRect(_image('ballon'));
+    final objetD = tester.getRect(_image('ballon').last);
     final ombreD = tester.getRect(find.byKey(cleOmbre));
     final lampeD = tester.getRect(find.byKey(cleLampe));
     expect(lampeD.center.dx, greaterThan(objetD.center.dx));
@@ -1182,8 +1286,8 @@ void main() {
 
     // Lampe au-dessus : l'ombre est courte et tombe SOUS l'objet.
     await _pose(tester, 'ombre', 'lampe_haut:pomme');
-    expect(_image('pomme'), findsOneWidget);
-    final objetH = tester.getRect(_image('pomme'));
+    expect(_image('pomme'), findsNWidgets(2));
+    final objetH = tester.getRect(_image('pomme').last);
     final ombreH = tester.getRect(find.byKey(cleOmbre));
     final lampeH = tester.getRect(find.byKey(cleLampe));
     expect(ombreH.center.dy, greaterThan(objetH.center.dy));

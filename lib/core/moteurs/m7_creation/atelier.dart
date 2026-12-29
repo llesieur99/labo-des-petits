@@ -505,7 +505,9 @@ class _MoteurAtelierEtat extends State<MoteurAtelier> {
       concepts: groupe.options,
       lexique: widget.lexique,
       cleDe: MoteurAtelier.cleOption,
-      onChoix: _choisir,
+      onChoix: (concept) {
+        if (identical(groupe, _groupeCourant)) _choisir(concept);
+      },
     );
   }
 

@@ -56,6 +56,7 @@ class BusGenerateur extends GenerateurManches {
           narrationCle: 'consigne.bus.combien',
           options: [for (final n in options) _nombres[n - 1]],
           bonneOption: _nombres[total - 1],
+          retourCle: 'lex.${_nombres[total - 1]}',
         ),
       );
       manches.add(

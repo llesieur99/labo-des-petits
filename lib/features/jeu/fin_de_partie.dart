@@ -29,10 +29,16 @@ class FinDePartie extends StatefulWidget {
 
 class _FinDePartieState extends State<FinDePartie>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _entree = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..forward();
+  late final AnimationController _entree;
+
+  @override
+  void initState() {
+    super.initState();
+    _entree = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..forward();
+  }
 
   @override
   void dispose() {

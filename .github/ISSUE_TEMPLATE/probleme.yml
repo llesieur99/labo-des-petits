@@ -1,0 +1,38 @@
+name: Signaler un problème
+description: Décrire un problème reproductible sans donnée personnelle
+title: "[Problème] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ce signalement sera public. N’ajoutez aucun nom, âge personnel, courriel, photo, voix, capture ou journal d’appareil. Pour un échange privé, utilisez [le soutien](https://le-sieur.ca/jeux-enfants/soutien.html).
+  - type: input
+    id: version
+    attributes:
+      label: Version de Labo des Petits
+      placeholder: "1.3.0"
+    validations:
+      required: true
+  - type: input
+    id: appareil
+    attributes:
+      label: Type d’appareil, système et orientation
+      placeholder: "iPad, iPadOS 18, paysage"
+  - type: input
+    id: ecran
+    attributes:
+      label: Écran ou jeu et niveau
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Comment reproduire le problème avec un profil fictif ?
+      description: Indiquez les gestes, le résultat observé et le résultat attendu.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confidentialite
+    attributes:
+      label: Confidentialité
+      options:
+        - label: Mon signalement ne contient aucune donnée personnelle ni pièce jointe.
+          required: true

@@ -37,64 +37,68 @@ class _GuideGestuelState extends State<GuideGestuel>
   }
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedBuilder(
-              animation: _animation,
-              builder: (context, _) => SizedBox(
-                width: 280,
-                height: 160,
-                child: CustomPaint(
-                  key: const ValueKey('guide.animation'),
-                  painter: _GestePeint(
-                    gestePour(widget.activite),
-                    _animation.value,
+  Widget build(BuildContext context) {
+    final reduire = MediaQuery.disableAnimationsOf(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedBuilder(
+                animation: _animation,
+                builder: (context, _) => SizedBox(
+                  width: 280,
+                  height: 160,
+                  child: CustomPaint(
+                    key: const ValueKey('guide.animation'),
+                    painter: _GestePeint(
+                      gestePour(widget.activite),
+                      reduire ? 0.75 : _animation.value,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              fichesActivites[widget.activite.id]!.commentJouer,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 18, color: Palette.encreDouce),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 16,
-              runSpacing: 16,
-              children: [
-                CibleTactile(
-                  key: const ValueKey('guide.revoir'),
-                  onTap: () => _animation.forward(from: 0),
-                  semantique: 'Revoir le geste',
-                  child: const Icon(
-                    Icons.replay_rounded,
-                    size: 40,
-                    color: Palette.ciel,
+              const SizedBox(height: 12),
+              Text(
+                fichesActivites[widget.activite.id]!.commentJouer,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 18, color: Palette.encreDouce),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 16,
+                runSpacing: 16,
+                children: [
+                  if (!reduire)
+                    CibleTactile(
+                      key: const ValueKey('guide.revoir'),
+                      onTap: () => _animation.forward(from: 0),
+                      semantique: 'Revoir le geste',
+                      child: const Icon(
+                        Icons.replay_rounded,
+                        size: 40,
+                        color: Palette.ciel,
+                      ),
+                    ),
+                  BoutonActionEnfant(
+                    key: const ValueKey('guide.commencer'),
+                    icone: Icons.play_arrow_rounded,
+                    libelle: 'Jouer',
+                    couleur: Palette.verdure,
+                    onTap: widget.onCommencer,
                   ),
-                ),
-                BoutonActionEnfant(
-                  key: const ValueKey('guide.commencer'),
-                  icone: Icons.play_arrow_rounded,
-                  libelle: 'Jouer',
-                  couleur: Palette.verdure,
-                  onTap: widget.onCommencer,
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _GestePeint extends CustomPainter {

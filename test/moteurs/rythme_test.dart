@@ -448,6 +448,10 @@ void main() {
     final rappels = _FakeRappels();
     await monter(tester, rappels, _mancheEcho());
 
+    expect(
+      find.bySemanticsLabel('Écoute, imite le son puis touche le crochet'),
+      findsOneWidget,
+    );
     // Le son à reproduire est dit au démarrage de la manche.
     expect(rappels.dits, ['son.sss']);
 

@@ -41,6 +41,43 @@ const clipsChrome = <ClipChrome>[
     'Termine cinq parties pour gagner le cœur.',
   ),
 
+  ClipChrome(
+    'retour.milo.1',
+    'Je peux jouer avec toi, s’il te plaît ? Ou bien, tu me prêtes ton ballon après ton tour ?',
+  ),
+  ClipChrome(
+    'retour.milo.2',
+    'Stop, je n’aime pas ça. Ou bien, fais attention à moi, s’il te plaît.',
+  ),
+  ClipChrome(
+    'retour.milo.3',
+    'C’était mon tour. Ou bien, je passe après toi, d’accord ?',
+  ),
+  ClipChrome(
+    'retour.milo.4',
+    'Papa, tu peux m’aider ? Ou bien, montre-moi comment fermer mon manteau, s’il te plaît.',
+  ),
+  ClipChrome(
+    'retour.milo.5',
+    'Non merci, pas de câlin. Ou bien, je préfère faire un signe de la main.',
+  ),
+  ClipChrome(
+    'retour.milo.6',
+    'Je peux passer après toi ? Ou bien, préviens-moi quand tu as fini, s’il te plaît.',
+  ),
+  ClipChrome(
+    'retour.milo.7',
+    'Tu me prêtes ton crayon bleu, s’il te plaît ? Ou bien, je peux utiliser le bleu maintenant ?',
+  ),
+  ClipChrome(
+    'retour.milo.8',
+    'Stop, ça suffit. Ou bien, je ne veux plus de chatouilles.',
+  ),
+  ClipChrome(
+    'retour.milo.9',
+    'Tu peux me montrer la première pièce ? Ou bien, aide-moi à commencer, s’il te plaît.',
+  ),
+
   // ── Réussites (variées pour ne pas lasser) ──
   ClipChrome('retour.bravo.1', 'Bravo !', rate: '+5%'),
   ClipChrome('retour.bravo.2', 'Super !', rate: '+5%'),

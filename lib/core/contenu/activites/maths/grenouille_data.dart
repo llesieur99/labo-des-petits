@@ -68,11 +68,13 @@ class GrenouilleGenerateur extends GenerateurManches {
               ),
               EtapeScene(
                 narrationCle: 'saut.$saut',
+                retourCle: 'lex.${_nombres[depart + saut - 1]}',
                 visuel: 'grenouille_${depart + saut}',
               ),
               if (deuxBonds)
                 EtapeScene(
                   narrationCle: 'saut.$secondSaut',
+                  retourCle: 'lex.${_nombres[arrivee - 1]}',
                   visuel: 'grenouille_$arrivee',
                 ),
               EtapeScene(

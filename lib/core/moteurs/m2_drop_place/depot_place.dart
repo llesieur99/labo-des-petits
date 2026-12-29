@@ -99,6 +99,7 @@ class _MoteurDepotPlaceState extends State<MoteurDepotPlace>
   String? _emplacementErreur;
 
   bool _reussi = false;
+  String? _caseLue;
   final Map<String, int> _erreursParConcept = {};
 
   late final AnimationController _balancement;
@@ -134,6 +135,7 @@ class _MoteurDepotPlaceState extends State<MoteurDepotPlace>
       _balancement.stop();
       _barre = _objetsDeLaManche();
       _poses.clear();
+      _caseLue = null;
       _erreursParConcept.clear();
       _enMain = null;
       _emplacementErreur = null;
@@ -244,6 +246,10 @@ class _MoteurDepotPlaceState extends State<MoteurDepotPlace>
     _reussi = true;
     // Le clip de fin (ex. la phrase reconstruite) se dit AVANT la réussite —
     // c'est le moment où tout est en place et où l'enfant regarde l'écran.
+    if (widget.manche.id.startsWith('phrase.')) {
+      unawaited(_relirePhrase(widget.manche));
+      return;
+    }
     final finCle = _donnees?.finCle;
     if (finCle != null) {
       final manche = widget.manche;
@@ -254,6 +260,29 @@ class _MoteurDepotPlaceState extends State<MoteurDepotPlace>
     } else {
       widget.rappels.itemReussi();
     }
+  }
+
+  Future<void> _relirePhrase(Manche manche) async {
+    final donnees = manche.donnees as DonneesDepot;
+    final rappels = widget.rappels;
+    for (final casePhrase in donnees.emplacements) {
+      if (!mounted || widget.manche != manche) return;
+      final mot = _poses[casePhrase.id]!.single;
+      final clip = casePhrase.id == 'c2'
+          ? switch (mot) {
+              'assiette' => 'mot.mange',
+              'dormir' => 'mot.dort',
+              'ballon' => 'mot.joue',
+              _ => 'lex.$mot',
+            }
+          : 'lex.$mot';
+      setState(() => _caseLue = casePhrase.id);
+      await rappels.dire(clip);
+    }
+    if (!mounted || widget.manche != manche) return;
+    setState(() => _caseLue = null);
+    if (donnees.finCle != null) await rappels.dire(donnees.finCle!);
+    if (mounted && widget.manche == manche) rappels.itemReussi();
   }
 
   // ── Le dessin ─────────────────────────────────────────────────────────
@@ -440,7 +469,7 @@ class _MoteurDepotPlaceState extends State<MoteurDepotPlace>
               hauteur: hauteur,
               bac: bac,
               afficherMot: widget.afficherMots,
-              survole: candidats.isNotEmpty,
+              survole: candidats.isNotEmpty || _caseLue == emplacement.id,
               invite:
                   enMain != null &&
                   candidats.isEmpty &&
@@ -691,6 +720,46 @@ class _CarteEmplacement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (emplacement.concept == 'casier' && poses.isNotEmpty) {
+      final mot = poses.single;
+      final texte = emplacement.id == 'c2'
+          ? switch (mot) {
+              'assiette' => 'mange',
+              'dormir' => 'dort',
+              'ballon' => 'joue',
+              _ => mot,
+            }
+          : lexique[mot]?.texte ?? mot;
+      return DecoratedBox(
+        decoration: _decorCarte(
+          bordure: survole ? Palette.verdure : Palette.cremeFonce,
+          lueur: survole ? Palette.verdure : null,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Column(
+            children: [
+              Expanded(
+                child: FittedBox(child: ImageConcept(concept: mot, taille: 84)),
+              ),
+              if (afficherMot)
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      texte,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [

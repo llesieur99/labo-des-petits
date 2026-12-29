@@ -75,6 +75,7 @@ Manche _adapter(Activite activite, Manche manche, Niveau niveau, Random alea) {
         for (final e in d.etapes)
           EtapeScene(
             narrationCle: e.narrationCle,
+            retourCle: e.retourCle,
             // Les boutons de direction restent dans leur sens spatial.
             options: e.options.toSet().difference({'gauche', 'droite'}).isEmpty
                 ? List.of(e.options)

@@ -1,0 +1,16 @@
+# Historique de Labo des Petits
+
+## 1.4.0 en préparation
+
+Les changements ci-dessous concernent le code en développement. La distribution sur l’App Store fera l’objet d’une validation distincte.
+
+- La limite quotidienne tient compte des parties courtes et des sorties anticipées. Un adulte peut accorder cinq minutes supplémentaires.
+- L’accueil permet de reprendre le dernier jeu au niveau enregistré pour le profil choisi.
+- L’espace parent présente les niveaux, les jeux découverts et maîtrisés, les collants et les dernières parties.
+- Une partie avec au moins 80 % de bonnes réponses du premier coup au dernier niveau marque la maîtrise du jeu. Les quatre collants restent indépendants de cette distinction.
+- L’enfant peut toucher un collant du mur pour écouter comment le gagner. Les rappels s’adaptent aux difficultés.
+- Les jeux gardent leurs commandes accessibles sur davantage de petits écrans. Les nouvelles aides portent notamment sur les rimes, les syllabes, les motifs, le partage et les expressions de Milo.
+
+## 1.3.0
+
+La version iPhone et iPad propose 48 jeux en français, sept familles, huit niveaux par âge, des consignes audio hors ligne et quatre collants par jeu. Le microphone reste facultatif.

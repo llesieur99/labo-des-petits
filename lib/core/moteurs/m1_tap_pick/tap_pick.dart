@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../theme/palette.dart';
 
 import '../../contenu/modele/lexique.dart';
 import '../../contenu/modele/manche.dart';
@@ -45,6 +46,31 @@ class MoteurTapPick extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (manche.id.startsWith('motcache.')) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: Palette.cremeFonce, width: 3),
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const Align(
+              alignment: Alignment.topLeft,
+              child: Icon(
+                Icons.home_rounded,
+                size: 30,
+                color: Palette.encreDouce,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 30),
+              child: _grille(context),
+            ),
+          ],
+        ),
+      );
+    }
     if (manche.reperes.isEmpty) return _grille(context);
     final concept = manche.reperes.first;
     final repere = SizedBox(
@@ -79,7 +105,7 @@ class MoteurTapPick extends StatelessWidget {
     );
     return LayoutBuilder(
       builder: (context, c) {
-        if (c.maxWidth > c.maxHeight && c.maxWidth >= 600) {
+        if (c.maxWidth > c.maxHeight && c.maxWidth >= 360) {
           return Row(
             children: [
               repere,

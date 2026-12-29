@@ -50,6 +50,7 @@ class FenetreGenerateur extends GenerateurManches {
               narrationCle: 'consigne.fenetre.e2',
               options: options,
               bonneOption: concept,
+              retourCle: 'lex.$concept',
               visuel: visuel,
               montrerAvant: true,
             ),

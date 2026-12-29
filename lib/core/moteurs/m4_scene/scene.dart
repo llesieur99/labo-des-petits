@@ -87,6 +87,7 @@ class _MoteurSceneEtat extends State<MoteurScene> {
   int _indexEtape = 0;
   int _erreursEtape = 0;
   int _narration = 0;
+  bool _resultat = false;
 
   /// Le nom de l'état visuel affiché par le décor.
   String _visuelCourant = '';
@@ -146,6 +147,7 @@ class _MoteurSceneEtat extends State<MoteurScene> {
     _chronoErreur?.cancel();
     _chrono = null;
     _chronoErreur = null;
+    _resultat = false;
     _indexEtape = 0;
     _erreursEtape = 0;
     _narration++;
@@ -177,7 +179,7 @@ class _MoteurSceneEtat extends State<MoteurScene> {
     if (rappels is ConsigneContextuelle) {
       rappels.enregistrerConsigne(this, () async {
         final etape = _etapeCourante;
-        if (etape == null || _fini) return;
+        if (etape == null || _fini || _resultat) return;
         if (etape.options.isEmpty) {
           _chrono?.cancel();
           await _avancerApresNarration(etape);
@@ -280,10 +282,21 @@ class _MoteurSceneEtat extends State<MoteurScene> {
         : etape.visuel;
     setState(() {
       _enTransition = true;
+      _resultat = true;
       _derniereErreur = null;
       if (visuel != null && visuel.isNotEmpty) _visuelCourant = visuel;
     });
-    _apresDelai(delaiAnimation, _avancer);
+    final retour = etape.retourCle;
+    if (retour == null) {
+      _apresDelai(delaiAnimation, _avancer);
+    } else {
+      final jeton = ++_narration;
+      widget.rappels.dire(retour).then((_) {
+        if (mounted && jeton == _narration && _etapeCourante == etape) {
+          _apresDelai(delaiAnimation, _avancer);
+        }
+      });
+    }
   }
 
   /// Les délais d’observation et d’animation ne consomment pas la pause.
@@ -317,6 +330,7 @@ class _MoteurSceneEtat extends State<MoteurScene> {
 
     final etape = etapes[suivant];
     setState(() {
+      _resultat = false;
       _indexEtape = suivant;
       _erreursEtape = 0;
       if (etape.montrerAvant && etape.visuel != null) {
@@ -362,6 +376,79 @@ class _MoteurSceneEtat extends State<MoteurScene> {
                     ? const _DecorInconnu(decor: '', visuel: '')
                     : _decor(donnees.decor, bande),
               ),
+              if (donnees?.decor == 'graine')
+                Positioned(
+                  top: 4,
+                  left: 8,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (final (index, etat) in [
+                        'graine',
+                        'pousse_1',
+                        'pousse_2',
+                        'pousse_3',
+                        'fleur',
+                      ].indexed)
+                        Icon(
+                          [
+                            Icons.circle,
+                            Icons.spa_outlined,
+                            Icons.eco_outlined,
+                            Icons.park_outlined,
+                            Icons.local_florist_rounded,
+                          ][index],
+                          size: etat == _visuelCourant ? 26 : 17,
+                          color: etat == _visuelCourant
+                              ? Palette.verdure
+                              : Palette.grisDoux,
+                        ),
+                    ],
+                  ),
+                ),
+              if (donnees?.decor == 'gateau' &&
+                  _erreursEtape > 0 &&
+                  !_resultat &&
+                  etape?.bonneOption != null)
+                Positioned(
+                  top: 2,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (
+                          var i = 0;
+                          i < (etape!.bonneOption == 'deux' ? 2 : 4);
+                          i++
+                        )
+                          const Icon(
+                            Icons.face_rounded,
+                            color: Palette.prune,
+                            size: 28,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (donnees?.decor == 'fenetre' &&
+                  _resultat &&
+                  etape?.bonneOption != null)
+                Positioned(
+                  top: 4,
+                  left: 8,
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                    ),
+                    child: ImageConcept(
+                      concept: etape!.bonneOption!,
+                      taille: 48,
+                    ),
+                  ),
+                ),
               if (_visuelCourant == visuelReussi)
                 Positioned(
                   left: 0,
@@ -399,7 +486,13 @@ class _MoteurSceneEtat extends State<MoteurScene> {
   }
 
   Widget _decor(String decor, double bande) {
-    final visuel = _visuelCourant;
+    final rappel =
+        _derniereErreur != null &&
+        _erreursEtape >= 2 &&
+        _etapeCourante?.narrationCle == 'consigne.manque.e3';
+    final visuel = rappel
+        ? (_etapes.first.visuel ?? _visuelCourant)
+        : _visuelCourant;
     return switch (decor) {
       'bus' => _DecorBus(visuel: visuel, basReserve: bande),
       'graine' => _DecorGraine(visuel: visuel, basReserve: bande),
@@ -1702,6 +1795,34 @@ class _DecorObjets extends StatelessWidget {
             : 600.0;
         final sol = (h - basReserve).clamp(80.0, h);
 
+        if (groupes.length == 2) {
+          // Une même grille des deux côtés empêche les grands tas de sortir
+          // de l’écran. Les cases libres montrent les fruits sans partenaire.
+          final nombre = math.max(groupes[0].length, groupes[1].length);
+          final colonnes = math.sqrt(nombre).ceil();
+          final lignes = (nombre / colonnes).ceil();
+          final pas = math.min((l - 56) / (2 * colonnes), sol / lignes);
+          final cote = math.min(_coteMini, pas * 0.9);
+          return Stack(
+            children: [
+              for (var g = 0; g < 2; g++)
+                for (var i = 0; i < groupes[g].length; i++)
+                  Positioned(
+                    key: ValueKey('tas.$g.$i'),
+                    left:
+                        l / 2 +
+                        (g == 0 ? -1 : 1) * (24 + pas * (i % colonnes + 0.5)) -
+                        cote / 2,
+                    top:
+                        (sol - pas * lignes) / 2 +
+                        pas * (i ~/ colonnes + 0.5) -
+                        cote / 2,
+                    child: ImageConcept(concept: groupes[g][i], taille: cote),
+                  ),
+            ],
+          );
+        }
+
         // Le plateau se pose au milieu de la scène, au-dessus des cartes.
         final hautPlateau = sol * 0.60;
         final largeurPlateau = math.min(l * 0.90, 520.0);
@@ -2193,13 +2314,14 @@ class _Cadran extends StatelessWidget {
         _Aiguille(
           key: cleAiguilleHeure,
           ancre: centre,
-          angle: (heure % 12) * 30,
+          angle: (heure % 12) * 30 + (demie ? 15 : 0),
           longueur: taille * 0.26,
           largeur: taille * 0.045,
           couleur: Palette.encre,
         ),
         _Aiguille(
           key: cleAiguilleMinute,
+          pointe: true,
           ancre: centre,
           angle: demie ? 180 : 0,
           longueur: taille * 0.39,
@@ -2232,7 +2354,9 @@ class _Aiguille extends StatelessWidget {
   final double largeur;
   final Color couleur;
 
+  final bool pointe;
   const _Aiguille({
+    this.pointe = false,
     super.key,
     required this.ancre,
     required this.angle,
@@ -2256,7 +2380,9 @@ class _Aiguille extends StatelessWidget {
           height: longueur,
           decoration: BoxDecoration(
             color: couleur,
-            borderRadius: BorderRadius.circular(largeur / 2),
+            borderRadius: pointe
+                ? BorderRadius.zero
+                : BorderRadius.circular(largeur / 2),
           ),
         ),
       ),
@@ -2886,6 +3012,16 @@ class _DecorPerlesEtat extends State<_DecorPerles> {
             : 600.0;
         final sol = (h - widget.basReserve).clamp(80.0, h);
 
+        // Deux répétitions au moins sont nécessaires pour inférer le motif.
+        int? motif;
+        for (var k = 2; k <= perles.length ~/ 2; k++) {
+          if (Iterable<int>.generate(
+            perles.length,
+          ).every((i) => perles[i] == perles[i % k])) {
+            motif = k;
+            break;
+          }
+        }
         // Les places du fil : les perles enfilées, puis la place suivante.
         final places = perles.length + 1;
         final largeur = l - 40;
@@ -2936,6 +3072,21 @@ class _DecorPerlesEtat extends State<_DecorPerles> {
             // Le fil, sous les perles.
             for (var i = 0; i < points.length - 1; i++)
               _SegmentFil(debut: points[i], fin: points[i + 1], epaisseur: 4),
+            if (motif != null)
+              for (var i = 0; i + motif <= perles.length; i += motif)
+                Positioned(
+                  key: ValueKey('perles.groupe.$i'),
+                  left: x(i) - cote / 2,
+                  top: base + cote / 2 + 4,
+                  width: x(i + motif - 1) - x(i) + cote,
+                  height: 4,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Palette.verdure,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
             // Les perles enfilées.
             for (var i = 0; i < perles.length; i++)
               Positioned(
@@ -3440,12 +3591,16 @@ class _DecorOmbreEtat extends State<_DecorOmbre> {
                 height: hauteurOmbre,
                 child: Transform.rotate(
                   angle: angleOmbre,
-                  child: Container(
-                    key: cleOmbre,
-                    decoration: BoxDecoration(
-                      color: _grisOmbre.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.all(
-                        Radius.elliptical(largeurOmbre / 2, hauteurOmbre / 2),
+                  child: ExcludeSemantics(
+                    child: ColorFiltered(
+                      key: cleOmbre,
+                      colorFilter: ColorFilter.mode(
+                        _grisOmbre.withValues(alpha: 0.65),
+                        BlendMode.srcIn,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.fill,
+                        child: ImageConcept(concept: _concept, taille: objet),
                       ),
                     ),
                   ),

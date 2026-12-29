@@ -231,6 +231,7 @@ void main() {
     await tester.tapAt(_cellule(tester, 5, 5));
     await tester.pump();
     expect(_couleur(tester, 5, 5), 'orange');
+    expect(find.byKey(const ValueKey('toile.melange')), findsOneWidget);
     expect(rappels.clips.where((clip) => clip == 'lex.orange'), ['lex.orange']);
 
     // Repasser du jaune sur l'orange : pas de règle jaune+orange, on peint
