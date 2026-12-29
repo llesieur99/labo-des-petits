@@ -115,7 +115,21 @@ void main() {
                 i,
                 reason: 'la manche précédente doit être réellement terminée',
               );
-              await jouerManche(tester, partie, avecErreur: i == 0);
+              final id = partie.manche.id;
+              final erreur = await jouerManche(
+                tester,
+                partie,
+                avecErreur: i == 0,
+              );
+              if (erreur) {
+                final bilan = await depot.evenements(profil.id!);
+                expect(
+                  bilan.singleWhere((e) => e.itemId == id).correctDuPremierCoup,
+                  isFalse,
+                  reason:
+                      'La correction ne doit pas effacer la première erreur de $id',
+                );
+              }
             }
             expect(partie.fini, isTrue);
             expect(find.byType(FinDePartie), findsOneWidget);

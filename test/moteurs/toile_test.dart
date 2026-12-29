@@ -138,6 +138,57 @@ int _cellulesPeintes(WidgetTester tester) =>
     _grille(tester).where((cellule) => cellule != null).length;
 
 void main() {
+  testWidgets('peindre une zone, annuler et mélanger sans glisser', (
+    tester,
+  ) async {
+    final rappels = FakeRappels();
+    await tester.pumpWidget(
+      _toile(
+        MoteurToile(manche: _mancheMelange, lexique: lexique, rappels: rappels),
+      ),
+    );
+    final zone = find.semantics.byLabel('Ligne 1, colonne 1');
+    tester.semantics.tap(zone);
+    await tester.pump();
+    expect(_cellulesPeintes(tester), 16);
+    tester.semantics.tap(find.semantics.byLabel('Annuler le dernier trait'));
+    await tester.pump();
+    expect(_cellulesPeintes(tester), 0);
+    tester.semantics.tap(zone);
+    await tester.pump();
+    tester.semantics.tap(find.semantics.byLabel('jaune'));
+    await tester.pump();
+    tester.semantics.tap(zone);
+    await tester.pump();
+    expect(_grille(tester).where((c) => c == 'orange'), hasLength(16));
+    expect(rappels.reussis, 0);
+  });
+
+  testWidgets('le miroir attend les trois taches en mode accessible', (
+    tester,
+  ) async {
+    final rappels = FakeRappels();
+    await tester.pumpWidget(
+      _toile(
+        MoteurToile(
+          manche: _manchePapillon,
+          lexique: lexique,
+          rappels: rappels,
+        ),
+      ),
+    );
+    for (var i = 1; i <= 3; i++) {
+      tester.semantics.tap(find.semantics.byLabel('Tache $i'));
+      await tester.pump();
+      expect(rappels.reussis, i == 3 ? 1 : 0);
+    }
+    for (var y = 0; y < 16; y++) {
+      for (var x = 0; x < 8; x++) {
+        expect(_couleur(tester, x, y), _couleur(tester, 15 - x, y));
+      }
+    }
+  });
+
   testWidgets('annuler retire le dernier trait en gardant les précédents', (
     tester,
   ) async {

@@ -48,12 +48,21 @@ Future<void> souffler(WidgetTester tester) async {
 
 /// Résolution par les mêmes touches et tracés que l'enfant, sans appeler
 /// itemReussi ni changer l'état interne d'un moteur.
-Future<void> jouerManche(
+/// Renvoie vrai si une réponse incorrecte a effectivement été proposée.
+Future<bool> jouerManche(
   WidgetTester tester,
   JeuController partie, {
   bool avecErreur = false,
 }) async {
   final manche = partie.manche;
+  var erreurProposee = false;
+  Future<void> verifierReprise() async {
+    await souffler(tester);
+    expect(partie.fini, isFalse);
+    expect(partie.manche, same(manche));
+    erreurProposee = true;
+  }
+
   final donnees = manche.donnees;
   if (partie.activite.moteur == Moteur.tapPick) {
     if (avecErreur) {
@@ -61,13 +70,27 @@ Future<void> jouerManche(
         (o) => o.id != manche.bonneOptionId,
       );
       await toucheConcept(tester, MoteurTapPick, mauvaise.concept);
-      await souffler(tester);
+      await verifierReprise();
     }
     await toucheConcept(tester, MoteurTapPick, manche.bonneOption.concept);
   } else if (donnees is DonneesDepot) {
     final occupes = <String>{};
     for (var i = 0; i < donnees.objets.length; i++) {
       final concept = donnees.objets[i];
+      if (avecErreur && !erreurProposee) {
+        final autre = donnees.emplacements
+            .where(
+              (e) =>
+                  (donnees.modeBacs || !occupes.contains(e.id)) &&
+                  !donnees.places[e.id]!.contains(concept),
+            )
+            .firstOrNull;
+        if (autre != null) {
+          await toucheCle(tester, MoteurDepotPlace.cleObjet(i, concept));
+          await toucheCle(tester, MoteurDepotPlace.cleEmplacement(autre.id));
+          await verifierReprise();
+        }
+      }
       final emplacement = donnees.emplacements.firstWhere(
         (e) =>
             (donnees.modeBacs || !occupes.contains(e.id)) &&
@@ -83,12 +106,30 @@ Future<void> jouerManche(
         await tester.pump(Duration(milliseconds: etape.observationMs + 400));
         await tester.pump();
       } else {
+        if (avecErreur && !erreurProposee) {
+          final autre = etape.options
+              .where((o) => !etape.accepte(o))
+              .firstOrNull;
+          if (autre != null) {
+            await toucheConcept(tester, MoteurScene, autre);
+            await verifierReprise();
+          }
+        }
         await toucheConcept(tester, MoteurScene, etape.bonneOption!);
         await tester.pump(const Duration(milliseconds: 400));
         await tester.pump();
       }
     }
   } else if (donnees is DonneesOrdre) {
+    if (avecErreur) {
+      final autre = manche.options
+          .where((o) => o.concept != donnees.cases.first)
+          .firstOrNull;
+      if (autre != null) {
+        await toucheCle(tester, ValueKey('ordre.image.${autre.id}'));
+        await verifierReprise();
+      }
+    }
     final poses = <String>{};
     for (final concept in donnees.cases) {
       final option = manche.options.firstWhere(
@@ -189,7 +230,9 @@ Future<void> jouerManche(
                 Offset(appui.dx * zone.width, appui.dy * zone.height),
           );
           await tester.pump();
-          if (partie.manche.id != manche.id || partie.fini) return;
+          if (partie.fini || partie.manche.id != manche.id) {
+            return erreurProposee;
+          }
         }
       }
     }
@@ -206,6 +249,13 @@ Future<void> jouerManche(
       case ModeRythme.echo:
         await toucheCle(tester, const ValueKey('rythme.jaiEssaye'));
       case ModeRythme.ecoute:
+        if (avecErreur) {
+          final autre = manche.options.firstWhere(
+            (o) => o.concept != donnees.bonneOption,
+          );
+          await toucheCle(tester, ValueKey('rythme.option.${autre.concept}'));
+          await verifierReprise();
+        }
         await toucheCle(
           tester,
           ValueKey('rythme.option.${donnees.bonneOption}'),
@@ -234,6 +284,7 @@ Future<void> jouerManche(
   }
   await souffler(tester);
   await souffler(tester);
+  return erreurProposee;
 }
 
 List<String> solutionCode(DonneesCode d) {

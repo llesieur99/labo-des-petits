@@ -320,7 +320,7 @@ class _MoteurTraceState extends State<MoteurTrace>
 
   /// Le doigt touche ou glisse : on cherche le point du chemin le plus proche.
   void _suivre(Offset doigt) {
-    if (_reussi) return;
+    if (_reussi || moteurEnPause(widget.rappels)) return;
     final geometrie = _geometrie;
     if (geometrie == null || geometrie.points.isEmpty) return;
 
@@ -402,37 +402,62 @@ class _MoteurTraceState extends State<MoteurTrace>
           return const SizedBox.expand();
         }
 
-        return Listener(
-          key: const ValueKey('trace.zone'),
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: (evenement) {
-            if (_doigtActif != null) return;
-            _doigtActif = evenement.pointer;
-            _suivre(evenement.localPosition);
-          },
-          onPointerMove: (evenement) {
-            if (_doigtActif == evenement.pointer) {
+        // Une action suit un court tronçon, sans sauter les intersections.
+        final fin = math.min(_progresMax + 20, geometrie.indexReussite);
+        final delta = geometrie.points[fin] - geometrie.points[_progresMax];
+        final direction = delta.dx.abs() >= delta.dy.abs()
+            ? (delta.dx > 0 ? 'à droite' : 'à gauche')
+            : (delta.dy > 0 ? 'vers le bas' : 'vers le haut');
+        return Semantics(
+          label: 'Suivre le tracé',
+          button: !_reussi,
+          value: '${(_progresMax * 100 / geometrie.indexReussite).floor()} %',
+          hint: _reussi ? null : 'Avancer $direction',
+          onTap: _reussi
+              ? null
+              : () {
+                  if (_doigtActif != null || moteurEnPause(widget.rappels)) {
+                    return;
+                  }
+                  if (_donnees.departOblige && !_departPris) {
+                    _suivre(geometrie.depart);
+                  }
+                  for (var i = _progresMax + 1; i <= fin; i++) {
+                    _suivre(geometrie.points[i]);
+                  }
+                },
+          child: Listener(
+            key: const ValueKey('trace.zone'),
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (evenement) {
+              if (_doigtActif != null) return;
+              _doigtActif = evenement.pointer;
               _suivre(evenement.localPosition);
-            }
-          },
-          onPointerUp: (evenement) {
-            if (_doigtActif == evenement.pointer) _doigtActif = null;
-          },
-          onPointerCancel: (evenement) {
-            if (_doigtActif == evenement.pointer) _doigtActif = null;
-          },
-          child: RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: Listenable.merge([_pulsation, _fete]),
-              builder: (context, _) => CustomPaint(
-                size: Size.infinite,
-                painter: _PeintureTrace(
-                  geometrie: geometrie,
-                  progresMax: _progresMax,
-                  reussi: _reussi,
-                  fete: _fete.value,
-                  pulsation: _pulsation.value,
-                  departOblige: _donnees.departOblige,
+            },
+            onPointerMove: (evenement) {
+              if (_doigtActif == evenement.pointer) {
+                _suivre(evenement.localPosition);
+              }
+            },
+            onPointerUp: (evenement) {
+              if (_doigtActif == evenement.pointer) _doigtActif = null;
+            },
+            onPointerCancel: (evenement) {
+              if (_doigtActif == evenement.pointer) _doigtActif = null;
+            },
+            child: RepaintBoundary(
+              child: AnimatedBuilder(
+                animation: Listenable.merge([_pulsation, _fete]),
+                builder: (context, _) => CustomPaint(
+                  size: Size.infinite,
+                  painter: _PeintureTrace(
+                    geometrie: geometrie,
+                    progresMax: _progresMax,
+                    reussi: _reussi,
+                    fete: _fete.value,
+                    pulsation: _pulsation.value,
+                    departOblige: _donnees.departOblige,
+                  ),
                 ),
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeux_enfants/core/contenu/modele/donnees_manche.dart';
 import 'package:jeux_enfants/core/contenu/modele/lexique.dart';
@@ -63,6 +64,45 @@ Future<void> _pomper(WidgetTester tester, int pas) async {
 }
 
 void main() {
+  testWidgets('déplacements accessibles dans les quatre directions et pause', (
+    tester,
+  ) async {
+    final rappels = _RappelsPausables();
+    await tester.pumpWidget(
+      _scene(
+        MoteurTheatre(
+          manche: _mancheTheatre,
+          lexique: lexique,
+          rappels: rappels,
+        ),
+      ),
+    );
+    Offset position() => tester.getCenter(_perso(0));
+    final depart = position();
+    Future<void> deplacer(String nom) async {
+      tester.semantics.customAction(
+        find.semantics.byLabel('loup'),
+        CustomSemanticsAction(label: nom),
+      );
+      await tester.pump();
+    }
+
+    rappels.enPause = true;
+    await deplacer('Déplacer à droite');
+    expect(position(), depart);
+    rappels.enPause = false;
+    await deplacer('Déplacer à droite');
+    expect(position().dx, greaterThan(depart.dx));
+    await deplacer('Monter');
+    expect(position().dy, lessThan(depart.dy));
+    await deplacer('Déplacer à gauche');
+    await deplacer('Descendre');
+    expect((position() - depart).distance, lessThan(0.01));
+    await _pomper(tester, 30);
+    expect(find.byKey(MoteurTheatre.cleRejouer), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'recommencer efface le scénario et permet d’en enregistrer un autre',
     (tester) async {

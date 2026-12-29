@@ -1,4 +1,4 @@
-Labo des Petits 1.4.0 (13) — éléments à tester
+Labo des Petits 1.4.0 (14) — éléments à tester
 
 Retrouvez le dernier jeu de chaque profil sur l’accueil. Touchez les collants du mur pour écouter comment les gagner. Dans l’espace parent, vérifiez le niveau sur huit, les parties terminées et le temps disponible.
 
@@ -7,3 +7,5 @@ Essayez le format paysage et le texte agrandi, en particulier dans Mettre la tab
 Si vous mettez à jour la version 1.3.0, vérifiez que les profils, les niveaux et les collants sont conservés. Signalez le jeu, le niveau, l’orientation et les gestes effectués. N’envoyez aucune donnée personnelle d’enfant.
 
 Avec VoiceOver, distinguez le bouton de jeu du bouton audio, rejouez la consigne et la démonstration, puis revenez à la rubrique. Dans l’espace parent, essayez un appui long, une réponse erronée et un nouvel essai avec le clavier affiché.
+
+Avec le lecteur d’écran, suivez un tracé par étapes, peignez deux fois la même zone avec des couleurs différentes et remplissez les taches du papillon. Au théâtre, utilisez les actions du personnage pour le déplacer puis rejouez la scène.

@@ -72,6 +72,28 @@ void main() {
     return tester.getRect(find.byKey(const ValueKey('trace.zone')));
   }
 
+  testWidgets('les gestes accessibles suivent chaque chemin par étapes', (
+    tester,
+  ) async {
+    for (final id in cheminsTrace.keys) {
+      final rappels = _FakeRappels();
+      await monter(
+        tester,
+        rappels,
+        manche: mancheTrace(id, departOblige: true),
+      );
+      final cible = find.semantics.byLabel('Suivre le tracé');
+      for (var i = 0; i < 16 && rappels.reussites == 0; i++) {
+        tester.semantics.tap(cible);
+        await tester.pump();
+        if (i < 8) expect(rappels.reussites, 0, reason: id);
+      }
+      expect(rappels.reussites, 1, reason: id);
+      expect(rappels.dits, ['trace.bravo'], reason: id);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   /// La géométrie du chemin telle que le moteur la calcule : le test pose le
   /// doigt SUR les points du chemin, exactement comme un enfant qui suit le
   /// ruban.

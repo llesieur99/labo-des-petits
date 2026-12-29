@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsProperties;
 
 import '../../../theme/palette.dart';
 import '../../contenu/modele/donnees_manche.dart';
@@ -460,8 +461,97 @@ class _MoteurToileState extends State<MoteurToile> {
     );
   }
 
-  /// La toile : plein cadre, à doigts nus (aucun geste obligatoire, aucun
-  /// double-tap) — un [Listener] suffit, et rien ne peut « rater ».
+  /// Le doigt et les commandes accessibles partagent le même historique.
+  void _debutTrait() {
+    _cellulesDuTrait.clear();
+    _dernierPoint = null;
+    if (!_reussi) {
+      if (_traitsPrecedents.length >= 12) _traitsPrecedents.removeAt(0);
+      _traitsPrecedents.add(List.of(_grille));
+    }
+  }
+
+  // Une zone correspond à un seul trait, annulable comme un geste au doigt.
+  void _peindreZone(DonneesToile donnees, Rect zone, PointToile? tache) {
+    final couleur = _couleurActive;
+    if (couleur == null ||
+        _doigtActif != null ||
+        _reussi ||
+        moteurEnPause(widget.rappels)) {
+      return;
+    }
+    _debutTrait();
+    const n = MoteurToile.cotes;
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < (donnees.miroir ? n ~/ 2 : n); x++) {
+        final point = Offset((x + 0.5) / n, (y + 0.5) / n);
+        if (tache == null
+            ? zone.contains(point)
+            : (point - Offset(tache.x, tache.y)).distance <= tache.rayon) {
+          _peindreCellule(donnees, x, y, couleur);
+        }
+      }
+    }
+    _cellulesDuTrait.clear();
+    setState(() {});
+    _verifierReussite(donnees);
+  }
+
+  List<CustomPainterSemantics> _zones(Size taille, DonneesToile donnees) {
+    if (_reussi || taille.isEmpty) return [];
+    final zones = <CustomPainterSemantics>[];
+    void ajouter(String nom, Rect zone, [PointToile? tache]) {
+      final centre = zone.center;
+      final couleur =
+          _grille[(centre.dy * MoteurToile.cotes).floor() * MoteurToile.cotes +
+              (centre.dx * MoteurToile.cotes).floor()];
+      zones.add(
+        CustomPainterSemantics(
+          rect: Rect.fromLTRB(
+            zone.left * taille.width,
+            zone.top * taille.height,
+            zone.right * taille.width,
+            zone.bottom * taille.height,
+          ),
+          properties: SemanticsProperties(
+            label: nom,
+            textDirection: TextDirection.ltr,
+            value: tache == null
+                ? (couleur == null
+                      ? 'Sans couleur au centre'
+                      : 'Centre ${widget.lexique[couleur]?.texte ?? couleur}')
+                : (_tacheRemplie(tache) ? 'Remplie' : 'À remplir'),
+            button: true,
+            onTap: () => _peindreZone(donnees, zone, tache),
+          ),
+        ),
+      );
+    }
+
+    if (donnees.taches.isNotEmpty) {
+      for (final (i, tache) in donnees.taches.indexed) {
+        ajouter(
+          'Tache ${i + 1}',
+          Rect.fromCircle(
+            center: Offset(tache.x, tache.y),
+            radius: tache.rayon,
+          ),
+          tache,
+        );
+      }
+    } else {
+      for (var y = 0; y < 4; y++) {
+        for (var x = 0; x < (donnees.miroir ? 2 : 4); x++) {
+          ajouter(
+            'Ligne ${y + 1}, colonne ${x + 1}',
+            Rect.fromLTWH(x / 4, y / 4, 0.25, 0.25),
+          );
+        }
+      }
+    }
+    return zones;
+  }
+
   Widget _toile(DonneesToile donnees) {
     return LayoutBuilder(
       builder: (context, contraintes) {
@@ -471,12 +561,7 @@ class _MoteurToileState extends State<MoteurToile> {
           onPointerDown: (evenement) {
             if (_doigtActif != null || moteurEnPause(widget.rappels)) return;
             _doigtActif = evenement.pointer;
-            _cellulesDuTrait.clear();
-            _dernierPoint = null;
-            if (!_reussi) {
-              if (_traitsPrecedents.length >= 12) _traitsPrecedents.removeAt(0);
-              _traitsPrecedents.add(List.of(_grille));
-            }
+            _debutTrait();
             _doigt(evenement.localPosition, taille, donnees);
           },
           onPointerMove: (evenement) {
@@ -493,6 +578,7 @@ class _MoteurToileState extends State<MoteurToile> {
           child: CustomPaint(
             key: MoteurToile.cleToile,
             painter: PeintureToile(
+              semanticsBuilder: (taille) => _zones(taille, donnees),
               grille: _grille,
               taches: donnees.taches,
               miroir: donnees.miroir,
@@ -637,7 +723,11 @@ class PeintureToile extends CustomPainter {
   /// Vrai : l'axe du miroir se dessine au centre de la toile.
   final bool miroir;
 
+  @override
+  final SemanticsBuilderCallback? semanticsBuilder;
+
   const PeintureToile({
+    this.semanticsBuilder,
     required this.grille,
     this.taches = const <PointToile>[],
     this.miroir = false,

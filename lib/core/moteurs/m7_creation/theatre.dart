@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 
 import '../../../theme/palette.dart';
 import '../../contenu/modele/donnees_manche.dart';
@@ -207,7 +208,11 @@ class _MoteurTheatreEtat extends State<MoteurTheatre>
   /// Le doigt prend un personnage. Le premier doigt de la manche lance
   /// l'enregistrement — la scène commence au premier déplacement.
   void _prise(int index) {
-    if (_phase != _Phase.jeu || index >= _positions.length) return;
+    if (moteurEnPause(widget.rappels) ||
+        _phase != _Phase.jeu ||
+        index >= _positions.length) {
+      return;
+    }
     if (!_enregistre && _enregistrement.isEmpty) _demarrerEnregistrement();
   }
 
@@ -215,7 +220,7 @@ class _MoteurTheatreEtat extends State<MoteurTheatre>
   /// (`dragAnchorStrategy` ancre le glisser à son centre, depuis le point
   /// où le doigt s'est posé).
   void _suivre(int index, Offset global) {
-    if (_phase != _Phase.jeu) return;
+    if (moteurEnPause(widget.rappels) || _phase != _Phase.jeu) return;
     final boite = _cleScene.currentContext?.findRenderObject();
     if (boite is! RenderBox || !boite.hasSize || index >= _positions.length) {
       return;
@@ -431,6 +436,7 @@ class _MoteurTheatreEtat extends State<MoteurTheatre>
               final scene = contraintes.biggest;
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
                 onTapUp: (details) {
                   final selection = _selection;
                   if (selection != null) {
@@ -488,7 +494,31 @@ class _MoteurTheatreEtat extends State<MoteurTheatre>
       top: centre.dy - _demiPersonnage,
       width: cote,
       height: cote,
-      child: RepaintBoundary(child: _personnageTactile(index)),
+      child: Semantics(
+        customSemanticsActions: _phase != _Phase.jeu
+            ? null
+            : {
+                for (final pas in const {
+                  'Déplacer à gauche': Offset(-48, 0),
+                  'Déplacer à droite': Offset(48, 0),
+                  'Monter': Offset(0, -48),
+                  'Descendre': Offset(0, 48),
+                }.entries)
+                  CustomSemanticsAction(label: pas.key): () {
+                    if (moteurEnPause(widget.rappels) || _phase != _Phase.jeu) {
+                      return;
+                    }
+                    final position = _borner(centre + pas.value, scene);
+                    if (position == _positions[index]) return;
+                    _prise(index);
+                    setState(() {
+                      _selection = index;
+                      _positions[index] = position;
+                    });
+                  },
+              },
+        child: RepaintBoundary(child: _personnageTactile(index)),
+      ),
     );
   }
 
@@ -519,6 +549,7 @@ class _MoteurTheatreEtat extends State<MoteurTheatre>
         child: CibleTactile(
           tailleMin: MoteurTheatre.taillePersonnage,
           semantique: entree?.texte ?? concept,
+          selectionnee: _selection == index,
           onTap: () {
             _prise(index);
             setState(() => _selection = index);
