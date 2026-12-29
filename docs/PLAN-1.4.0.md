@@ -70,6 +70,8 @@ qu’une partie est bloquée.
 
 ## Validation et diffusion
 
+[Suivi des observations familiales et des essais sur appareils physiques](publication/1.4.0/VALIDATIONS.md)
+
 1. Avant chaque lot, vérifier le comportement existant et préserver les profils et collants déjà acquis. Ne créer aucune activité.
 2. Avant de fusionner, suivre [les contrôles du projet](../AGENTS.md) et [le processus GitHub](../WORKFLOW-GITHUB.md). Référencer les tickets traités dans la modification.
 3. Vérifier avec des familles que les gestes sont compréhensibles sans lecture. Documenter séparément les tests automatisés, les essais sur appareils et les retours anonymisés. Éviter les classements, notes et séries quotidiennes imposées.
