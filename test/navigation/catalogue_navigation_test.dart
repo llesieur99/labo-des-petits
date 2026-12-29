@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show SemanticsAction;
+import 'package:jeux_enfants/theme/libelles.dart';
 import '../support/commencer_guide.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,9 +65,19 @@ void main() {
       );
       await tester.pump();
       final famille = find.byWidgetPredicate(
-        (w) => w is CibleTactile && w.semantique == activite.famille.id,
+        (w) =>
+            w is CibleTactile &&
+            w.semantique == libelleFamille(activite.famille),
       );
       await tester.ensureVisible(famille);
+      void verifierBouton(Finder cible, String libelle) {
+        final donnees = tester.getSemantics(cible).getSemanticsData();
+        expect(donnees.label, libelle);
+        expect(donnees.hasAction(SemanticsAction.tap), isTrue);
+      }
+
+      await tester.pump();
+      verifierBouton(famille, libelleFamille(activite.famille));
       await tester.tap(famille);
       await tester.pumpAndSettle();
       expect(find.byType(FamilleScreen), findsOneWidget);
@@ -79,6 +91,8 @@ void main() {
       expect(find.text(titre), findsOneWidget);
       final ecouter = find.byKey(ValueKey('jeu.ecouter.${activite.id}'));
       await tester.ensureVisible(ecouter);
+      await tester.pump();
+      verifierBouton(ecouter, 'Écouter le titre de $titre');
       await tester.tap(ecouter);
       await tester.pump();
       expect(lecteur.sequencesJouees.last, [
@@ -90,6 +104,11 @@ void main() {
         reason: 'écouter garde la rubrique ouverte',
       );
       await tester.ensureVisible(image);
+      await tester.pump();
+      verifierBouton(
+        find.byKey(ValueKey('jeu.ouvrir.${activite.id}')),
+        'Jouer à $titre',
+      );
       await tester.tap(image);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
@@ -104,6 +123,21 @@ void main() {
         tester.widget<JeuScreen>(find.byType(JeuScreen)).activite.id,
         activite.id,
       );
+      final avant = lecteur.sequencesJouees.length;
+      tester.semantics.tap(find.semantics.byLabel('Répéter la consigne'));
+      await tester.pump();
+      final repetitions = lecteur.sequencesJouees.skip(avant).toList();
+      expect(repetitions.first, [
+        manifeste.clips['consigne.repete']!.cheminAsset,
+      ]);
+      expect(repetitions.length, greaterThan(1));
+      tester.semantics.tap(find.semantics.byLabel('Montrer le geste'));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('guide.commencer')), findsOneWidget);
+      tester.semantics.tap(find.semantics.byLabel('Revoir le geste'));
+      await tester.pump();
+      await commencerGuide(tester);
+      expect(find.byKey(const ValueKey('guide.commencer')), findsNothing);
       if (activite.id == 'rimes') {
         final controleur =
             tester
@@ -130,7 +164,7 @@ void main() {
           reason: 'une vraie réponse tactile doit faire avancer la partie',
         );
       }
-      await tester.tap(find.bySemanticsLabel('Quitter le jeu'));
+      tester.semantics.tap(find.semantics.byLabel('Quitter le jeu'));
       await tester.pumpAndSettle();
       expect(find.byType(JeuScreen), findsNothing);
       expect(find.byType(FamilleScreen), findsOneWidget);

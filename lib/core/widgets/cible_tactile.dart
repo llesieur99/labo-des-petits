@@ -9,6 +9,7 @@ class CibleTactile extends StatefulWidget {
   final VoidCallback? onTap;
   final double tailleMin;
   final String? semantique;
+  final bool? selectionnee;
 
   const CibleTactile({
     super.key,
@@ -16,6 +17,7 @@ class CibleTactile extends StatefulWidget {
     this.onTap,
     this.tailleMin = 80,
     this.semantique,
+    this.selectionnee,
   });
 
   @override
@@ -35,6 +37,9 @@ class _CibleTactileState extends State<CibleTactile> {
     return Semantics(
       label: widget.semantique,
       button: actif,
+      selected: widget.selectionnee,
+      excludeSemantics: widget.semantique != null,
+      onTap: widget.semantique != null ? widget.onTap : null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: actif ? (_) => _changer(true) : null,

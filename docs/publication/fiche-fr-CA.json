@@ -1,7 +1,7 @@
 {
   "name": "Labo des Petits",
   "version": "1.4.0",
-  "build": 12,
+  "build": 13,
   "bundle_id": "ca.lesieur.jeuxEnfants",
   "locale": "fr-CA",
   "title": "Labo des Petits",

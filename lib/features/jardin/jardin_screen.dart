@@ -80,6 +80,9 @@ class _MurActivite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titre = activite.clips
+        .firstWhere((c) => c.id == activite.titreCle)
+        .texte;
     return Card(
       margin: const EdgeInsets.only(bottom: 20),
       child: Padding(
@@ -88,7 +91,7 @@ class _MurActivite extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              activite.clips.firstWhere((c) => c.id == activite.titreCle).texte,
+              titre,
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
@@ -99,7 +102,8 @@ class _MurActivite extends StatelessWidget {
                 for (final type in TypeCollant.values)
                   CibleTactile(
                     key: ValueKey('collant.${activite.id}.${type.id}'),
-                    semantique: 'Écouter comment gagner ce collant',
+                    semantique:
+                        '$titre. ${type.titre}, ${type.gagne(etat) ? "obtenu" : "à gagner"}. Écouter la consigne',
                     onTap: () =>
                         context.read<SayKit>().dire('collant.${type.id}'),
                     child: Collant(type: type, gagne: type.gagne(etat)),

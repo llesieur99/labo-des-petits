@@ -579,6 +579,7 @@ class _MoteurToileState extends State<MoteurToile> {
       height: cote,
       child: CibleTactile(
         key: MoteurToile.clePastille(concept),
+        selectionnee: active,
         tailleMin: cote,
         semantique: widget.lexique[concept]?.texte ?? concept,
         onTap: () {

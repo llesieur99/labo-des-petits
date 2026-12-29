@@ -218,7 +218,7 @@ class _TuileFamille extends StatelessWidget {
   Widget build(BuildContext context) {
     final jeux = activitesDe(famille).take(2).toList();
     return CibleTactile(
-      semantique: famille.id,
+      semantique: libelleFamille(famille),
       onTap: () {
         Navigator.of(context).push(routeDouce(FamilleScreen(famille: famille)));
       },
@@ -277,9 +277,14 @@ class _Reprise extends StatelessWidget {
       future: shell.depot.etat(profil.id!, jeu.id),
       builder: (context, resultat) {
         final etat = resultat.data;
+        final progression =
+            resultat.connectionState == ConnectionState.done &&
+                !resultat.hasError
+            ? 'Niveau ${etat?.niveau ?? 1} · ${nombreCollants(etat)}/4 collants'
+            : null;
         return CibleTactile(
           key: const ValueKey('accueil.continuer'),
-          semantique: 'Continuer à jouer à $titre',
+          semantique: ['Continuer à jouer à $titre', ?progression].join('. '),
           onTap: () async {
             if (!shell.peutJouer(profil)) {
               shell.actualiserTemps();
@@ -319,12 +324,8 @@ class _Reprise extends StatelessWidget {
                   taille: 64,
                 ),
                 Text(titre, textAlign: TextAlign.center),
-                if (resultat.connectionState == ConnectionState.done &&
-                    !resultat.hasError)
-                  Text(
-                    'Niveau ${etat?.niveau ?? 1} · ${nombreCollants(etat)}/4 collants',
-                    textAlign: TextAlign.center,
-                  ),
+                if (progression != null)
+                  Text(progression, textAlign: TextAlign.center),
               ],
             ),
           ),

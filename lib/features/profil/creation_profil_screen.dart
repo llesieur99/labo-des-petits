@@ -103,6 +103,7 @@ class _CreationProfilScreenState extends State<CreationProfilScreen> {
                 for (final avatar in _avatars)
                   CibleTactile(
                     semantique: avatar,
+                    selectionnee: avatar == _avatar,
                     onTap: () => setState(() => _avatar = avatar),
                     child: Container(
                       width: 88,
@@ -135,6 +136,7 @@ class _CreationProfilScreenState extends State<CreationProfilScreen> {
                 for (final age in [4, 5, 6, 7])
                   CibleTactile(
                     semantique: '$age ans',
+                    selectionnee: age == _age,
                     onTap: () => setState(() => _age = age),
                     child: Container(
                       width: 84,

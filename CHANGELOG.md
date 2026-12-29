@@ -7,6 +7,7 @@ Les changements ci-dessous concernent le code en développement. La distribution
 - La limite quotidienne tient compte des parties courtes et des sorties anticipées. Un adulte peut accorder cinq minutes supplémentaires.
 - L’accueil permet de reprendre le dernier jeu au niveau enregistré pour le profil choisi.
 - L’espace parent présente les niveaux, les jeux découverts et maîtrisés, les collants et les dernières parties.
+- Les commandes de jeu et les collants ont des libellés plus précis pour les lecteurs d’écran. Le portail parent défile avec le clavier et signale une réponse incorrecte.
 - Une partie avec au moins 80 % de bonnes réponses du premier coup au dernier niveau marque la maîtrise du jeu. Les quatre collants restent indépendants de cette distinction.
 - L’enfant peut toucher un collant du mur pour écouter comment le gagner. Les rappels s’adaptent aux difficultés.
 - Les jeux gardent leurs commandes accessibles sur davantage de petits écrans. Les nouvelles aides portent notamment sur les rimes, les syllabes, les motifs, le partage et les expressions de Milo.

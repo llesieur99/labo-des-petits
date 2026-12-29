@@ -16,7 +16,11 @@ class PortailParent extends StatefulWidget {
   /// Quitter sans entrer (l'enfant revient à son écran).
   final VoidCallback onAnnuler;
 
-  const PortailParent({super.key, required this.onReussi, required this.onAnnuler});
+  const PortailParent({
+    super.key,
+    required this.onReussi,
+    required this.onAnnuler,
+  });
 
   @override
   State<PortailParent> createState() => _PortailParentState();
@@ -68,16 +72,19 @@ class _PortailParentState extends State<PortailParent> {
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
-                  Text('Espace des parents',
-                      style: theme.textTheme.titleLarge),
-                  const Spacer(),
+                  Expanded(
+                    child: Text(
+                      'Espace des parents',
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
                   IconButton(
                     iconSize: 40,
                     tooltip: 'Retour',
@@ -88,6 +95,13 @@ class _PortailParentState extends State<PortailParent> {
               ),
               const SizedBox(height: 24),
               if (!_maintienFini) ...[
+                if (_erreur != null) ...[
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(_erreur!, style: theme.textTheme.bodyMedium),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Text(
                   'Pour ouvrir l\'espace des parents, maintiens ce bouton '
                   'trois secondes.',
@@ -100,12 +114,17 @@ class _PortailParentState extends State<PortailParent> {
                   ),
                 ),
               ] else ...[
-                Text('Quelle est la réponse ?',
-                    style: theme.textTheme.bodyLarge),
+                Text(
+                  'Quelle est la réponse ?',
+                  style: theme.textTheme.bodyLarge,
+                ),
                 const SizedBox(height: 8),
-                Text('$_a + $_b = ?',
-                    style: theme.textTheme.displaySmall
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  '$_a + $_b = ?',
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
@@ -124,19 +143,19 @@ class _PortailParentState extends State<PortailParent> {
                     ),
                     const SizedBox(width: 12),
                     CibleTactile(
+                      semantique: 'Valider la réponse',
                       onTap: _verifier,
                       child: Padding(
                         padding: const EdgeInsets.all(16),
-                        child: Icon(Icons.check_rounded,
-                            size: 36, color: theme.colorScheme.primary),
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 36,
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
                     ),
                   ],
                 ),
-                if (_erreur != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_erreur!, style: theme.textTheme.bodyMedium),
-                ],
               ],
             ],
           ),
@@ -158,10 +177,22 @@ class MaintienTroisSecondes extends StatefulWidget {
 
 class _MaintienTroisSecondesState extends State<MaintienTroisSecondes>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controleur = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 3),
-  );
+  late final AnimationController _controleur =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(seconds: 3),
+        animationBehavior: AnimationBehavior.preserve,
+      )..addStatusListener((etat) {
+        if (etat == AnimationStatus.completed) widget.onTermine();
+      });
+
+  void _basculerDecompte() {
+    if (_controleur.isAnimating) {
+      _controleur.reset();
+    } else {
+      _controleur.forward();
+    }
+  }
 
   @override
   void dispose() {
@@ -172,44 +203,50 @@ class _MaintienTroisSecondesState extends State<MaintienTroisSecondes>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return GestureDetector(
-      onTapDown: (_) => _controleur.forward(),
-      onTapUp: (_) => _controleur.reset(),
-      onTapCancel: () => _controleur.reset(),
-      child: AnimatedBuilder(
-        animation: _controleur,
-        builder: (context, _) {
-          if (_controleur.isCompleted) {
-            WidgetsBinding.instance.addPostFrameCallback(
-                (_) => widget.onTermine());
-          }
-          return Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: theme.colorScheme.primaryContainer,
-              border: Border.all(color: theme.colorScheme.primary, width: 4),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  width: 104,
-                  height: 104,
-                  child: CircularProgressIndicator(
-                    value: _controleur.value,
-                    strokeWidth: 6,
-                    color: theme.colorScheme.primary,
-                    backgroundColor: Colors.transparent,
+    return Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: 'Accès parent',
+      hint: 'Appui long pour démarrer ou annuler le décompte de trois secondes',
+      onLongPress: _basculerDecompte,
+      child: GestureDetector(
+        onTapDown: (_) => _controleur.forward(),
+        onTapUp: (_) => _controleur.reset(),
+        onTapCancel: () => _controleur.reset(),
+        child: AnimatedBuilder(
+          animation: _controleur,
+          builder: (context, _) {
+            return Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.colorScheme.primaryContainer,
+                border: Border.all(color: theme.colorScheme.primary, width: 4),
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox(
+                    width: 104,
+                    height: 104,
+                    child: CircularProgressIndicator(
+                      value: _controleur.value,
+                      strokeWidth: 6,
+                      color: theme.colorScheme.primary,
+                      backgroundColor: Colors.transparent,
+                    ),
                   ),
-                ),
-                Icon(Icons.lock_open_rounded,
-                    size: 40, color: theme.colorScheme.primary),
-              ],
-            ),
-          );
-        },
+                  Icon(
+                    Icons.lock_open_rounded,
+                    size: 40,
+                    color: theme.colorScheme.primary,
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
