@@ -109,6 +109,7 @@ class AccueilScreen extends StatelessWidget {
             ),
             Expanded(
               child: GrilleCartes(
+                libelle: 'Rubriques de jeux et collants',
                 largeurMin: 144,
                 enfants: [
                   if (jeu != null && profil != null && shell.peutJouer(profil))

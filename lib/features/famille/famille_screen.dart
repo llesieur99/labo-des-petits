@@ -88,6 +88,7 @@ class _FamilleScreenState extends State<FamilleScreen> {
                 etat.activiteId: etat,
             };
             return GrilleCartes(
+              libelle: 'Jeux de la rubrique ${libelleFamille(widget.famille)}',
               enfants: [
                 for (final jeu in jeux)
                   _CarteJeu(

@@ -26,17 +26,21 @@ La copie de développement 1.4.0 (14) a été relue dans la liste des applicatio
 
 La compilation 15 a remplacé la 14 sur les deux appareils sans désinstallation. Le lancement et la version ont été vérifiés. Une rotation pilotée depuis le Mac a conservé le même processus et les repères de l’écran initial sur chaque appareil. Sur iPhone, l’accueil est passé du portrait au paysage et de nouveau au portrait. Sur iPad, le formulaire de création est passé du paysage au portrait et de nouveau au paysage. Ces essais ne couvrent pas une rotation en pleine partie. La présence du formulaire sur iPad ne permet pas de conclure à une perte de données.
 
+Sur la compilation 16, un test Xcode sur chaque appareil a ouvert La graine, tourné l’écran, envoyé l’application en arrière-plan puis vérifié au retour la présence des mêmes choix et des commandes Répéter et Quitter. La rubrique Langage a aussi été parcourue par ses commandes accessibles. Écouter le titre a laissé la rubrique ouverte et Jouer a lancé La bouche à sons. Le bouton « J’ai essayé » était accessible sans micro, y compris après réouverture de la démonstration. Aucune permission de l’appareil n’a été modifiée pour ce test.
+
+Sur iPad, le profil fictif créé avec la compilation 16 a été retrouvé à l’accueil après installation de la 17. L’audit automatisé d’Apple ne signale plus de zone de défilement sans description dans Langage. Une alerte de taille de cible en bordure de la liste disparaît après défilement. Les contrôles de libellés ne prouvent pas la qualité de la lecture avec VoiceOver.
+
 Consigner le modèle, la version du système, la version et le numéro de compilation testés. Pour une installation neuve, utiliser un appareil de test sans données à préserver. Pour une mise à jour, garder l’installation précédente et comparer les résultats avant et après. Ne jamais désinstaller une copie personnelle pour simuler une première ouverture.
 
 | Contrôle | iPhone | iPad |
 |---|---|---|
-| Installation neuve, formulaire et création du premier profil | À faire sur appareil de test | Installation confirmée (14), formulaire visible (15), création et réouverture à vérifier |
+| Installation neuve, formulaire et création du premier profil | À faire sur appareil de test | Installation (14), création (16) et réouverture (17) confirmées |
 | Mise à jour depuis 1.3.0, niveaux, étoiles, collants et réglages conservés | Profils, niveaux et collants confirmés (14), réglages à vérifier | À faire sur appareil de test |
 | Mode avion dès le lancement, voix et sons, répétition de la consigne | À faire | À faire |
-| Micro désactivé par le parent, puis refusé par le système, jeu possible dans les deux cas | À faire | À faire |
+| Micro désactivé par le parent, puis refusé par le système, jeu possible dans les deux cas | Commande sans micro (16), refus système à tester | Commande sans micro (16), refus système à tester |
 | Micro autorisé, essai par un adulte, réécoute et fin de séance | À faire | À faire |
-| Rotation pendant une manche, texte agrandi, titre long, commandes atteignables | Accueil vérifié (15), manche à tester | Formulaire vérifié (15), manche à tester |
-| Pause, reprise, limite atteinte, prolongation et changement de joueur | À faire | À faire |
+| Rotation pendant une manche, texte agrandi, titre long, commandes atteignables | Rotation en manche (16), grand texte à vérifier | Rotation en manche (16), grand texte à vérifier |
+| Pause, reprise, limite atteinte, prolongation et changement de joueur | Pause et reprise (16), limites et profils à tester | Pause et reprise (16), limites et profils à tester |
 | VoiceOver, choix et écoute distincts, guide, retour, tracé, zones de peinture, déplacements au théâtre | À faire | À faire |
 
 Rétablir les réglages d’origine après les essais. Les résultats de simulation et les tests automatisés sont consignés dans le ticket 18. Ils ne remplissent aucune case de ce tableau. La diffusion TestFlight et la soumission à l’App Store font chacune l’objet d’une décision distincte.

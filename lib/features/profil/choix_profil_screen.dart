@@ -21,6 +21,7 @@ class ChoixProfilScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: GrilleCartes(
+          libelle: 'Choix du joueur',
           largeurMin: 150,
           padding: const EdgeInsets.all(24),
           entete: const Text(

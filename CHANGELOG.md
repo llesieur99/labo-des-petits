@@ -4,6 +4,7 @@
 
 Les changements ci-dessous concernent le code en développement. La distribution sur l’App Store fera l’objet d’une validation distincte.
 
+- Les grilles des joueurs, de l’accueil et des rubriques ont un nom accessible et des commandes de défilement séparées de chaque carte.
 - Dans La graine, la plante s’adapte immédiatement à la hauteur disponible quand on tourne l’appareil.
 - L’ajout d’un deuxième profil ouvre directement son accueil. Le choix des joueurs défile en entier sur petit écran avec le texte agrandi.
 - La limite quotidienne tient compte des parties courtes et des sorties anticipées. Un adulte peut accorder cinq minutes supplémentaires.
