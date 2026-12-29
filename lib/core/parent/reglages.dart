@@ -114,7 +114,13 @@ class Reglages {
     }
   }
 
+  String? dernierJeu(int id) => _prefs.getString('dernierJeu.$id');
+  Future<void> memoriserJeu(int id, String jeu) =>
+      _prefs.setString('dernierJeu.$id', jeu);
+  Future<void> oublierJeu(int id) => _prefs.remove('dernierJeu.$id');
+
   Future<void> oublierProfil(int id) async {
+    await oublierJeu(id);
     await remettreTempsAZero(id);
     await _prefs.remove('limite.$id');
     if (profilActifId == id) await _prefs.remove(_cleProfilActif);

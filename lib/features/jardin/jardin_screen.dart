@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/contenu/catalogue.dart';
+import '../../core/audio/say_kit.dart';
 import '../../core/contenu/modele/activite.dart';
 import '../../core/progression/collants.dart';
 import '../../core/progression/depot.dart';
@@ -55,6 +56,12 @@ class JardinScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Touche un collant pour écouter comment le gagner.',
+                ),
+              ),
               for (final activite in catalogueActivites)
                 _MurActivite(activite: activite, etat: etats[activite.id]),
             ],
@@ -90,7 +97,13 @@ class _MurActivite extends StatelessWidget {
               runSpacing: 18,
               children: [
                 for (final type in TypeCollant.values)
-                  Collant(type: type, gagne: type.gagne(etat)),
+                  CibleTactile(
+                    key: ValueKey('collant.${activite.id}.${type.id}'),
+                    semantique: 'Écouter comment gagner ce collant',
+                    onTap: () =>
+                        context.read<SayKit>().dire('collant.${type.id}'),
+                    child: Collant(type: type, gagne: type.gagne(etat)),
+                  ),
               ],
             ),
           ],

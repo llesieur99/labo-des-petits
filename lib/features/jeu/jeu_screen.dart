@@ -126,7 +126,7 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
       final niveau =
           widget.activite.niveauPour(etat.palier, numero: etat.niveau) ??
           widget.activite.niveaux.first;
-      _collantsAvant = _collantsGagnes(etat);
+      _collantsAvant = nombreCollants(etat);
 
       final evenements = await depot.evenements(
         profilId,
@@ -158,6 +158,7 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
         );
       });
       _prevenu = false;
+      _dernierGeste = null;
       if (!_guideAffiche) await _demarrerPartie();
     } finally {
       _preparationEnCours = false;
@@ -179,6 +180,8 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
 
   Future<void> _demarrerPartie() async {
     _finPause();
+    if (_fermetureEnCours) return;
+    unawaited(_reglages.memoriserJeu(_id, widget.activite.id));
     setState(() => _partieDemarree = true);
     await _controleur?.demarrer();
   }
@@ -282,19 +285,30 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
   Micro? _microPourLesJeux(BuildContext context) =>
       context.read<Reglages>().microAutorise ? context.read<Micro>() : null;
 
+  String? _dernierGeste;
+
   void _surAvancement() {
     final controleur = _controleur;
     if (controleur == null) return;
     if (controleur.fini) _marquerPause();
+    if (controleur.proposerGeste && _dernierGeste != controleur.manche.id) {
+      _dernierGeste = controleur.manche.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            _controleur == controleur &&
+            !_fermetureEnCours &&
+            controleur.proposerGeste &&
+            !_enArrierePlan) {
+          _montrerGeste();
+        }
+      });
+    }
     if (_tours == null) return;
     if (controleur.itemsFaits != _dernierItemPourTour) {
       _dernierItemPourTour = controleur.itemsFaits;
       _tours!.changerDeTour();
     }
   }
-
-  int _collantsGagnes(EtatActivite? etat) =>
-      TypeCollant.values.where((t) => t.gagne(etat)).length;
 
   Future<void> _quitter() async {
     if (_fermetureEnCours) return;
@@ -511,12 +525,14 @@ class _JeuScreenState extends State<JeuScreen> with WidgetsBindingObserver {
     if (resume == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final collantsApres = _collantsGagnes(controleur.etatApres);
+    final collantsApres = nombreCollants(controleur.etatApres);
     final nouveaux = collantsApres - _collantsAvant;
 
     return FinDePartie(
       resume: resume,
       nouveauxCollants: nouveaux,
+      nouveauSommet:
+          !controleur.etat.maitrise && controleur.etatApres!.maitrise,
       onRejouer: _rejouer,
       onRetour: _quitter,
     );

@@ -39,21 +39,22 @@ ThemeData themeEnfant() {
 
 /// Transition douce entre les écrans : fondu + léger zoom, 300 ms.
 Route<T> routeDouce<T>(Widget page) => PageRouteBuilder<T>(
-      transitionDuration: const Duration(milliseconds: 300),
-      reverseTransitionDuration: const Duration(milliseconds: 220),
-      pageBuilder: (context, animation, secondaryAnimation) => page,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final courbe = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: courbe,
-          child: ScaleTransition(
-            scale: Tween<double>(begin: 0.97, end: 1).animate(courbe),
-            child: child,
-          ),
-        );
-      },
+  transitionDuration: const Duration(milliseconds: 300),
+  reverseTransitionDuration: const Duration(milliseconds: 220),
+  pageBuilder: (context, animation, secondaryAnimation) => page,
+  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    final courbe = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
     );
+    return FadeTransition(
+      opacity: courbe,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.97, end: 1).animate(courbe),
+        child: child,
+      ),
+    );
+  },
+);

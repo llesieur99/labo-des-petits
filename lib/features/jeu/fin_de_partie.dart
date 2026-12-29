@@ -10,6 +10,7 @@ import '../../theme/palette.dart';
 class FinDePartie extends StatefulWidget {
   final ResumePartie resume;
   final int nouveauxCollants;
+  final bool nouveauSommet;
   final VoidCallback onRejouer;
   final VoidCallback onRetour;
 
@@ -19,6 +20,7 @@ class FinDePartie extends StatefulWidget {
     required this.onRejouer,
     required this.onRetour,
     this.nouveauxCollants = 0,
+    this.nouveauSommet = false,
   });
 
   @override
@@ -56,14 +58,16 @@ class _FinDePartieState extends State<FinDePartie>
                     for (var i = 0; i < 3; i++) ...[
                       if (i > 0) const SizedBox(width: 16),
                       ScaleTransition(
-                        scale: CurvedAnimation(
-                          parent: _entree,
-                          curve: Interval(
-                            i * 0.22,
-                            i * 0.22 + 0.5,
-                            curve: Curves.elasticOut,
-                          ),
-                        ),
+                        scale: MediaQuery.disableAnimationsOf(context)
+                            ? const AlwaysStoppedAnimation(1.0)
+                            : CurvedAnimation(
+                                parent: _entree,
+                                curve: Interval(
+                                  i * 0.22,
+                                  i * 0.22 + 0.5,
+                                  curve: Curves.elasticOut,
+                                ),
+                              ),
                         child: Icon(
                           i < widget.resume.etoiles
                               ? Icons.star_rounded
@@ -78,11 +82,32 @@ class _FinDePartieState extends State<FinDePartie>
                   ],
                 ),
                 const SizedBox(height: 24),
-                if (widget.nouveauxCollants > 0) ...[
+                if (widget.nouveauSommet) ...[
                   const Icon(
-                    Icons.auto_awesome_rounded,
-                    size: 40,
-                    color: Palette.prune,
+                    Icons.workspace_premium_rounded,
+                    size: 60,
+                    color: Palette.verdure,
+                  ),
+                  const Text(
+                    'Dernier niveau réussi !',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (widget.nouveauxCollants > 0) ...[
+                  ScaleTransition(
+                    scale: MediaQuery.disableAnimationsOf(context)
+                        ? const AlwaysStoppedAnimation(1.0)
+                        : CurvedAnimation(
+                            parent: _entree,
+                            curve: Curves.easeOutBack,
+                          ),
+                    child: const Icon(
+                      Icons.auto_awesome_rounded,
+                      size: 40,
+                      color: Palette.prune,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(

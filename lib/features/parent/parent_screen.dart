@@ -8,6 +8,7 @@ import '../../core/micro/mic_kit.dart';
 import '../../core/contenu/catalogue.dart';
 import '../../core/parent/reglages.dart';
 import '../../core/progression/depot.dart';
+import '../../core/progression/collants.dart';
 import '../../core/progression/modele.dart';
 import '../../core/widgets/cible_tactile.dart';
 import '../../theme/palette.dart';
@@ -345,35 +346,76 @@ class _SectionEnfant extends StatelessWidget {
           ),
         ),
         FutureBuilder<List<EtatActivite>>(
+          key: ValueKey(profil.id),
           future: depot.etats(profil.id!),
           builder: (context, instantane) {
-            final etats = instantane.data ?? const <EtatActivite>[];
-            if (etats.isEmpty) {
-              return const Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text(
-                  'Aucune partie jouée pour le moment.',
-                  style: TextStyle(fontSize: 16, color: Palette.encreDouce),
-                ),
-              );
+            if (instantane.hasError) {
+              return const Text('Progression indisponible.');
             }
-            return Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                children: [
-                  for (final etat in etats)
-                    Chip(
-                      label: Text(
-                        '${_titre(etat.activiteId)} · '
-                        '${_etoiles(etat.meilleureEtoile)} '
-                        '· étape ${etat.niveau}/3 (${etat.partiesJouees} parties)',
-                        style: const TextStyle(fontSize: 15),
-                      ),
+            if (!instantane.hasData) return const SizedBox.shrink();
+            final etats =
+                instantane.data!.where((e) => e.partiesJouees > 0).toList()
+                  ..sort((a, b) => b.majLe.compareTo(a.majLe));
+            final joues = etats.map((e) => e.activiteId).toSet();
+            final total = catalogueActivites.length;
+            final collants = etats.fold<int>(
+              0,
+              (n, e) => n + nombreCollants(e),
+            );
+            final famille = etats.isEmpty
+                ? null
+                : activiteParId(etats.first.activiteId)?.famille;
+            final suggestions = [
+              ...catalogueActivites
+                  .where((j) => j.famille == famille && !joues.contains(j.id))
+                  .map((j) => j.id),
+              ...catalogueActivites
+                  .where((j) => j.famille != famille && !joues.contains(j.id))
+                  .map((j) => j.id),
+              ...etats.reversed
+                  .where((e) => !e.maitrise)
+                  .map((e) => e.activiteId),
+            ];
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 12),
+                Text(
+                  '${etats.length}/$total jeux découverts · ${etats.where((e) => e.maitrise).length} maîtrisés',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text('$collants/${total * TypeCollant.values.length} collants'),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: collants / (total * TypeCollant.values.length),
+                  color: Palette.verdure,
+                ),
+                const SizedBox(height: 12),
+                if (suggestions.isNotEmpty)
+                  Text(
+                    'À essayer ensemble · ${suggestions.take(2).map(_titre).join(" · ")}',
+                  ),
+                if (etats.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Derniers jeux',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  for (final e in etats.take(3)) _ligneJeu(e),
+                  if (etats.length > 3)
+                    ExpansionTile(
+                      title: const Text('Autres jeux'),
+                      children: [for (final e in etats.skip(3)) _ligneJeu(e)],
                     ),
-                ],
-              ),
+                  const Text(
+                    'Un jeu est maîtrisé après une partie réussie à 80 % du premier coup au dernier niveau.',
+                  ),
+                ] else
+                  const Text('Aucune partie jouée pour le moment.'),
+              ],
             );
           },
         ),
@@ -403,6 +445,28 @@ class _SectionEnfant extends StatelessWidget {
     );
   }
 
+  Widget _ligneJeu(EtatActivite e) {
+    final niveaux = activiteParId(e.activiteId)?.etapesPour(e.palier).length;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _titre(e.activiteId),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+          ),
+          Text(
+            'Niveau ${e.niveau}/${niveaux ?? "–"} · ${e.partiesJouees} partie${e.partiesJouees == 1 ? "" : "s"}${e.maitrise ? " · Maîtrisé" : ""}',
+          ),
+          Text(
+            '${_etoiles(e.meilleureEtoile)} · ${nombreCollants(e)}/4 collants',
+          ),
+        ],
+      ),
+    );
+  }
+
   String _titre(String activiteId) =>
       activiteParId(activiteId)?.clips
           .firstWhere((c) => c.id == activiteParId(activiteId)!.titreCle)
@@ -422,6 +486,7 @@ class _SectionEnfant extends StatelessWidget {
     );
     if (ok != true) return;
     await depot.remettreAZero(profil.id!);
+    await reglages.oublierJeu(profil.id!);
     await reglages.remettreTempsAZero(profil.id!);
     onChangement();
   }

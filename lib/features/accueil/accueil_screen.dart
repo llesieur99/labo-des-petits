@@ -14,6 +14,8 @@ import '../../theme/libelles.dart';
 import '../../theme/palette.dart';
 import '../../theme/theme_enfant.dart';
 import '../famille/famille_screen.dart';
+import '../jeu/jeu_screen.dart';
+import '../../core/progression/collants.dart';
 import '../jardin/jardin_screen.dart';
 import '../parent/parent_screen.dart';
 import '../shell/shell_controller.dart';
@@ -27,6 +29,10 @@ class AccueilScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final shell = context.watch<ShellController>();
     final profil = shell.profilActif;
+    final dernier = profil == null
+        ? null
+        : shell.reglages.dernierJeu(profil.id!);
+    final jeu = dernier == null ? null : activiteParId(dernier);
     final familles = Famille.values
         .where((f) => activitesDe(f).isNotEmpty)
         .toList();
@@ -105,6 +111,12 @@ class AccueilScreen extends StatelessWidget {
               child: GrilleCartes(
                 largeurMin: 144,
                 enfants: [
+                  if (jeu != null && profil != null && shell.peutJouer(profil))
+                    _Reprise(
+                      key: ValueKey((profil.id, jeu.id)),
+                      profil: profil,
+                      jeu: jeu,
+                    ),
                   for (var i = 0; i < familles.length; i++)
                     _TuileFamille(
                       famille: familles[i],
@@ -248,6 +260,76 @@ class _TuileFamille extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _Reprise extends StatelessWidget {
+  final Profil profil;
+  final Activite jeu;
+  const _Reprise({super.key, required this.profil, required this.jeu});
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = context.watch<ShellController>();
+    final titre = jeu.clips.firstWhere((c) => c.id == jeu.titreCle).texte;
+    return FutureBuilder<EtatActivite?>(
+      future: shell.depot.etat(profil.id!, jeu.id),
+      builder: (context, resultat) {
+        final etat = resultat.data;
+        return CibleTactile(
+          key: const ValueKey('accueil.continuer'),
+          semantique: 'Continuer à jouer à $titre',
+          onTap: () async {
+            if (!shell.peutJouer(profil)) {
+              shell.actualiserTemps();
+              return;
+            }
+            await context.read<SayKit>().stopper();
+            if (!context.mounted || shell.profilActif?.id != profil.id) return;
+            await Navigator.of(
+              context,
+            ).push(routeDouce(JeuScreen(activite: jeu, profil: profil)));
+            if (context.mounted) shell.actualiserAccueil();
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: Palette.verdure, width: 3),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.play_circle_fill_rounded,
+                  color: Palette.verdure,
+                  size: 36,
+                ),
+                const Text(
+                  'Continuer à jouer',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                ImageConcept(
+                  concept: jeu.id,
+                  fichier: jeu.illustration,
+                  taille: 64,
+                ),
+                Text(titre, textAlign: TextAlign.center),
+                if (resultat.connectionState == ConnectionState.done &&
+                    !resultat.hasError)
+                  Text(
+                    'Niveau ${etat?.niveau ?? 1} · ${nombreCollants(etat)}/4 collants',
+                    textAlign: TextAlign.center,
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -36,6 +36,7 @@ Future<JeuController> preparer(
   VoixControlee voix, {
   Activite? jeu,
   int? etape,
+  List<Aide> aides = const [],
 }) async {
   final activite = jeu ?? activiteRimes;
   final depot = DepotMemoire();
@@ -51,7 +52,7 @@ Future<JeuController> preparer(
       profilId: profil.id!,
       activiteId: activite.id,
       palier: Palier.a5,
-    ),
+    ).copieAvec(aides: aides),
     say: voix,
     depot: depot,
     alea: Random(47),
@@ -60,6 +61,58 @@ Future<JeuController> preparer(
 }
 
 void main() {
+  testWidgets('rappel avancé seulement avec aide et sans doubler la voix', (
+    tester,
+  ) async {
+    final voix = VoixControlee();
+    final partie = await preparer(voix, aides: [Aide.consigneRepetee]);
+    addTearDown(partie.dispose);
+    await partie.demarrer();
+    await tester.pump(const Duration(seconds: 6));
+    expect(voix.sequences, hasLength(2));
+    await tester.pump(const Duration(seconds: 12));
+    expect(voix.sequences, hasLength(2));
+  });
+  test('les aides suivent les essais sans refaire une manche', () async {
+    final voix = VoixControlee();
+    final partie = await preparer(voix, etape: 8);
+    addTearDown(partie.dispose);
+    await partie.demarrer();
+    final depart = partie.optionsAffichees.length;
+    for (var i = 1; i <= 4; i++) {
+      await partie.choisir(
+        partie.optionsAffichees.firstWhere(
+          (o) => o.id != partie.manche.bonneOptionId,
+        ),
+      );
+      expect(partie.proposerGeste, i == 3);
+      if (i >= 2) expect(partie.montrerIndice, true);
+      expect(
+        partie.optionsAffichees.length,
+        greaterThanOrEqualTo(partie.activite.choixMinimum),
+      );
+      expect(partie.itemsFaits, 0);
+    }
+    expect(partie.optionsAffichees.length, lessThan(depart));
+    expect(
+      voix.sequences.where((seq) => seq.first.startsWith('retour.encore.')),
+      hasLength(4),
+    );
+    await partie.choisir(partie.manche.bonneOption);
+    expect(partie.itemsFaits, 1);
+  });
+  test('les deux rimes se réécoutent ensemble après réussite', () async {
+    final voix = VoixControlee();
+    final partie = await preparer(voix);
+    addTearDown(partie.dispose);
+    await partie.demarrer();
+    final m = partie.manche;
+    await partie.choisir(m.bonneOption);
+    expect(voix.sequences[1], [
+      'lex.${m.reperes.first}',
+      'lex.${m.bonneOption.concept}',
+    ]);
+  });
   test(
     'la découverte ne désigne pas la réponse avant le premier essai',
     () async {

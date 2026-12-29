@@ -79,6 +79,7 @@ class JeuController extends ChangeNotifier
   bool get manchePrete => _annoncees.contains(manche.id);
   bool get interactionPossible =>
       !_occupe && !_enConsigne && !_enPause && manchePrete;
+  bool get proposerGeste => _erreursItem == 3 && interactionPossible;
   bool get montrerIndice =>
       _erreursItem >= 2 ||
       (_erreursItem > 0 &&
@@ -299,7 +300,16 @@ class JeuController extends ChangeNotifier
       if (premierCoup) _reussisPremierCoup++;
       notifyListeners();
       if (activite.moteur == Moteur.tapPick) {
-        await dire('lex.${manche.bonneOption.concept}');
+        if (activite.id == 'rimes' && manche.reperes.isNotEmpty) {
+          await _jouerVoix(
+            () => say.direSequence([
+              'lex.${manche.reperes.first}',
+              'lex.${manche.bonneOption.concept}',
+            ]),
+          );
+        } else {
+          await dire('lex.${manche.bonneOption.concept}');
+        }
         if (_dispose) return;
         if (manche.explicationCle != null) await dire(manche.explicationCle!);
       }
@@ -370,7 +380,10 @@ class JeuController extends ChangeNotifier
         activite.moteur != Moteur.tapPick) {
       return;
     }
-    _chronoInactivite = Timer(delaiInactivite, () {
+    final delai = etat.aides.contains(Aide.consigneRepetee)
+        ? const Duration(seconds: 6)
+        : delaiInactivite;
+    _chronoInactivite = Timer(delai, () {
       if (interactionPossible) {
         _rappelsAuto++;
         _direConsigne();

@@ -5,7 +5,7 @@
     "principale": "fr-CA-AntoineNeural",
     "secondaire": "fr-CA-SylvieNeural"
   },
-  "genere": "2026-10-27T03:14:27Z",
+  "genere": "2026-12-29T02:19:21Z",
   "clips": {
     "act.animal.titre": {
       "fichier": "qc/sylvie/consignes/animal/titre.mp3",
@@ -705,6 +705,62 @@
       "empreinte": "2a4f7b46",
       "statut": "genere",
       "octets": 29232,
+      "dureeMs": null
+    },
+    "collant.decouverte": {
+      "fichier": "qc/sylvie/retours/decouverte.mp3",
+      "texte": "Termine une partie pour gagner le drapeau.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "a2417896",
+      "statut": "genere",
+      "octets": 19728,
+      "dureeMs": null
+    },
+    "collant.deuxEtoiles": {
+      "fichier": "qc/sylvie/retours/deuxEtoiles.mp3",
+      "texte": "Gagne au moins deux étoiles dans une partie.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "50cd4b6e",
+      "statut": "genere",
+      "octets": 19728,
+      "dureeMs": null
+    },
+    "collant.perseverance": {
+      "fichier": "qc/sylvie/retours/perseverance.mp3",
+      "texte": "Termine cinq parties pour gagner le cœur.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "a7a14718",
+      "statut": "genere",
+      "octets": 21024,
+      "dureeMs": null
+    },
+    "collant.troisEtoiles": {
+      "fichier": "qc/sylvie/retours/troisEtoiles.mp3",
+      "texte": "Trouve toutes les réponses du premier coup pour gagner la coupe.",
+      "voix": "fr-CA-SylvieNeural",
+      "prosodie": {
+        "rate": "-10%",
+        "pitch": "+0%"
+      },
+      "style": "cheerful",
+      "empreinte": "849bb0a9",
+      "statut": "genere",
+      "octets": 25344,
       "dureeMs": null
     },
     "consigne.atelier.corps": {

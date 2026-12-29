@@ -21,8 +21,13 @@ class Profil {
     required this.creeLe,
   });
 
-  Profil avecId(int id) =>
-      Profil(id: id, nom: nom, avatar: avatar, ageDeclare: ageDeclare, creeLe: creeLe);
+  Profil avecId(int id) => Profil(
+    id: id,
+    nom: nom,
+    avatar: avatar,
+    ageDeclare: ageDeclare,
+    creeLe: creeLe,
+  );
 
   /// Le palier de départ selon l'âge déclaré (4 par défaut).
   Palier get palierDeDepart {
@@ -87,6 +92,9 @@ class EtatActivite {
   /// jamais non plus : « on ne perd jamais un acquis ».
   final int meilleureEtoile;
 
+  /// Une réussite enregistrée au dernier niveau de ce palier.
+  final bool maitrise;
+
   /// Vrai si le palier/niveau a été posé par le parent (point de départ).
   final bool depuisParent;
 
@@ -101,6 +109,7 @@ class EtatActivite {
     this.historique = const [],
     this.partiesJouees = 0,
     this.meilleureEtoile = 0,
+    this.maitrise = false,
     this.depuisParent = false,
     required this.majLe,
   });
@@ -112,21 +121,24 @@ class EtatActivite {
     List<ResumePartie>? historique,
     int? partiesJouees,
     int? meilleureEtoile,
+    bool? maitrise,
     bool? depuisParent,
     DateTime? majLe,
-  }) =>
-      EtatActivite(
-        profilId: profilId,
-        activiteId: activiteId,
-        palier: palier ?? this.palier,
-        niveau: niveau ?? this.niveau,
-        aides: aides ?? this.aides,
-        historique: historique ?? this.historique,
-        partiesJouees: partiesJouees ?? this.partiesJouees,
-        meilleureEtoile: meilleureEtoile ?? this.meilleureEtoile,
-        depuisParent: depuisParent ?? this.depuisParent,
-        majLe: majLe ?? this.majLe,
-      );
+  }) => EtatActivite(
+    profilId: profilId,
+    activiteId: activiteId,
+    palier: palier ?? this.palier,
+    niveau: niveau ?? this.niveau,
+    aides: aides ?? this.aides,
+    historique: historique ?? this.historique,
+    partiesJouees: partiesJouees ?? this.partiesJouees,
+    meilleureEtoile: meilleureEtoile ?? this.meilleureEtoile,
+    maitrise:
+        maitrise ??
+        ((palier == null || palier == this.palier) && this.maitrise),
+    depuisParent: depuisParent ?? this.depuisParent,
+    majLe: majLe ?? this.majLe,
+  );
 }
 
 /// Un évènement du journal (append-only, purgé à 180 jours).

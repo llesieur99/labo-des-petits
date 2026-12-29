@@ -42,7 +42,7 @@ class _CibleTactileState extends State<CibleTactile> {
         onTapCancel: actif ? () => _changer(false) : null,
         onTap: widget.onTap,
         child: AnimatedScale(
-          scale: _presse ? 0.96 : 1,
+          scale: _presse && !MediaQuery.disableAnimationsOf(context) ? 0.96 : 1,
           duration: const Duration(milliseconds: 90),
           child: ConstrainedBox(
             constraints: BoxConstraints(

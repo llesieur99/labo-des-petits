@@ -48,6 +48,8 @@ class ShellController extends ChangeNotifier {
     await rafraichirProfils();
   }
 
+  void actualiserAccueil() => notifyListeners();
+
   void actualiserTemps() {
     notifyListeners();
   }

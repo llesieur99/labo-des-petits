@@ -46,6 +46,7 @@ class _FamilleScreenState extends State<FamilleScreen> {
 
   void _rafraichir() {
     if (!mounted || _profilId == null) return;
+    context.read<ShellController>().actualiserAccueil();
     final progression = context.read<DepotProgression>().etats(_profilId!);
     setState(() {
       _progression = progression;
@@ -200,7 +201,23 @@ class _CarteJeu extends StatelessWidget {
           if (progressionChargee)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: _PetitsCollants(activiteId: jeu.id, etat: etat),
+              child: Column(
+                children: [
+                  if (etat == null || etat!.partiesJouees == 0)
+                    const Text('À découvrir')
+                  else
+                    Text(
+                      '${etat!.maitrise ? "🏅 Jeu maîtrisé" : "En cours"} · Niveau ${etat!.niveau}/${jeu.etapesPour(etat!.palier).length}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Palette.verdure,
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  _PetitsCollants(activiteId: jeu.id, etat: etat),
+                ],
+              ),
             ),
           const Divider(height: 1, indent: 16, endIndent: 16),
           // L'écoute et le lancement ont des zones distinctes, sans
@@ -239,7 +256,7 @@ class _PetitsCollants extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final obtenus = TypeCollant.values.where((t) => t.gagne(etat)).length;
+    final obtenus = nombreCollants(etat);
     return Semantics(
       label:
           '$obtenus collants sur 4${obtenus == 0

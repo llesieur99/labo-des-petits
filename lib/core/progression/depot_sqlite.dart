@@ -20,7 +20,9 @@ class DepotSqlite implements DepotProgression {
   Database get _base {
     final db = _db;
     if (db == null) {
-      throw StateError('DepotSqlite non initialisé : appeler initialiser() d\'abord.');
+      throw StateError(
+        'DepotSqlite non initialisé : appeler initialiser() d\'abord.',
+      );
     }
     return db;
   }
@@ -31,7 +33,14 @@ class DepotSqlite implements DepotProgression {
     final chemin = cheminBase ?? '${await getDatabasesPath()}/jeux_enfants.db';
     _db = await openDatabase(
       chemin,
-      version: 1,
+      version: 2,
+      onUpgrade: (db, avant, apres) async {
+        if (avant < 2) {
+          await db.execute(
+            'ALTER TABLE etats_activite ADD COLUMN maitrise INTEGER NOT NULL DEFAULT 0',
+          );
+        }
+      },
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE profils (
@@ -52,6 +61,7 @@ class DepotSqlite implements DepotProgression {
             fenetre TEXT NOT NULL DEFAULT '[]',
             parties_jouees INTEGER NOT NULL DEFAULT 0,
             meilleure_etoile INTEGER NOT NULL DEFAULT 0,
+            maitrise INTEGER NOT NULL DEFAULT 0,
             depuis_parent INTEGER NOT NULL DEFAULT 0,
             maj_le INTEGER NOT NULL,
             PRIMARY KEY (profil_id, activite_id)
@@ -71,7 +81,8 @@ class DepotSqlite implements DepotProgression {
           )
         ''');
         await db.execute(
-            'CREATE INDEX idx_ev_profil_date ON evenements(profil_id, horodatage)');
+          'CREATE INDEX idx_ev_profil_date ON evenements(profil_id, horodatage)',
+        );
       },
     );
   }
@@ -141,8 +152,11 @@ class DepotSqlite implements DepotProgression {
 
   @override
   Future<List<EtatActivite>> etats(int profilId) async {
-    final lignes = await _base
-        .query('etats_activite', where: 'profil_id = ?', whereArgs: [profilId]);
+    final lignes = await _base.query(
+      'etats_activite',
+      where: 'profil_id = ?',
+      whereArgs: [profilId],
+    );
     return lignes.map(_etatDepuisLigne).toList(growable: false);
   }
 
@@ -180,34 +194,49 @@ class DepotSqlite implements DepotProgression {
       orderBy: 'horodatage',
     );
     return lignes
-        .map((ligne) => Evenement(
-              id: ligne['id'] as int,
-              profilId: ligne['profil_id'] as int,
-              activiteId: ligne['activite_id'] as String,
-              itemId: ligne['item_id'] as String,
-              correctDuPremierCoup:
-                  (ligne['correct_du_premier_coup'] as int) == 1,
-              dureeMs: ligne['duree_ms'] as int,
-              palier: _palierDepuisId(ligne['palier'] as String),
-              niveau: ligne['niveau'] as int,
-              horodatage:
-                  DateTime.fromMillisecondsSinceEpoch(ligne['horodatage'] as int),
-            ))
+        .map(
+          (ligne) => Evenement(
+            id: ligne['id'] as int,
+            profilId: ligne['profil_id'] as int,
+            activiteId: ligne['activite_id'] as String,
+            itemId: ligne['item_id'] as String,
+            correctDuPremierCoup:
+                (ligne['correct_du_premier_coup'] as int) == 1,
+            dureeMs: ligne['duree_ms'] as int,
+            palier: _palierDepuisId(ligne['palier'] as String),
+            niveau: ligne['niveau'] as int,
+            horodatage: DateTime.fromMillisecondsSinceEpoch(
+              ligne['horodatage'] as int,
+            ),
+          ),
+        )
         .toList(growable: false);
   }
 
   @override
   Future<void> remettreAZero(int profilId, {String? activiteId}) async {
     if (activiteId == null) {
-      await _base.delete('etats_activite', where: 'profil_id = ?', whereArgs: [profilId]);
-      await _base.delete('evenements', where: 'profil_id = ?', whereArgs: [profilId]);
+      await _base.delete(
+        'etats_activite',
+        where: 'profil_id = ?',
+        whereArgs: [profilId],
+      );
+      await _base.delete(
+        'evenements',
+        where: 'profil_id = ?',
+        whereArgs: [profilId],
+      );
     } else {
-      await _base.delete('etats_activite',
-          where: 'profil_id = ? AND activite_id = ?',
-          whereArgs: [profilId, activiteId]);
-      await _base.delete('evenements',
-          where: 'profil_id = ? AND activite_id = ?',
-          whereArgs: [profilId, activiteId]);
+      await _base.delete(
+        'etats_activite',
+        where: 'profil_id = ? AND activite_id = ?',
+        whereArgs: [profilId, activiteId],
+      );
+      await _base.delete(
+        'evenements',
+        where: 'profil_id = ? AND activite_id = ?',
+        whereArgs: [profilId, activiteId],
+      );
     }
   }
 
@@ -227,13 +256,12 @@ class DepotSqlite implements DepotProgression {
   }
 
   Profil _profilDepuisLigne(Map<String, Object?> ligne) => Profil(
-        id: ligne['id'] as int,
-        nom: ligne['nom'] as String,
-        avatar: ligne['avatar'] as String,
-        ageDeclare: ligne['age_declare'] as int?,
-        creeLe:
-            DateTime.fromMillisecondsSinceEpoch(ligne['cree_le'] as int),
-      );
+    id: ligne['id'] as int,
+    nom: ligne['nom'] as String,
+    avatar: ligne['avatar'] as String,
+    ageDeclare: ligne['age_declare'] as int?,
+    creeLe: DateTime.fromMillisecondsSinceEpoch(ligne['cree_le'] as int),
+  );
 
   EtatActivite _etatDepuisLigne(Map<String, Object?> ligne) {
     final aides = (jsonDecode(ligne['aides'] as String) as List)
@@ -241,10 +269,12 @@ class DepotSqlite implements DepotProgression {
         .toList(growable: false);
     final fenetre = (jsonDecode(ligne['fenetre'] as String) as List)
         .map((brut) => brut as Map<String, dynamic>)
-        .map((json) => ResumePartie(
-              items: json['items'] as int,
-              reussisDuPremierCoup: json['reussis'] as int,
-            ))
+        .map(
+          (json) => ResumePartie(
+            items: json['items'] as int,
+            reussisDuPremierCoup: json['reussis'] as int,
+          ),
+        )
         .toList(growable: false);
     return EtatActivite(
       profilId: ligne['profil_id'] as int,
@@ -255,26 +285,28 @@ class DepotSqlite implements DepotProgression {
       historique: fenetre,
       partiesJouees: ligne['parties_jouees'] as int,
       meilleureEtoile: ligne['meilleure_etoile'] as int,
+      maitrise: ligne['maitrise'] == 1,
       depuisParent: (ligne['depuis_parent'] as int) == 1,
       majLe: DateTime.fromMillisecondsSinceEpoch(ligne['maj_le'] as int),
     );
   }
 
   Map<String, Object?> _etatVersLigne(EtatActivite etat) => {
-        'profil_id': etat.profilId,
-        'activite_id': etat.activiteId,
-        'palier': etat.palier.id,
-        'niveau': etat.niveau,
-        'aides': jsonEncode(etat.aides.map((a) => a.id).toList()),
-        'fenetre': jsonEncode([
-          for (final resume in etat.historique)
-            {'items': resume.items, 'reussis': resume.reussisDuPremierCoup},
-        ]),
-        'parties_jouees': etat.partiesJouees,
-        'meilleure_etoile': etat.meilleureEtoile,
-        'depuis_parent': etat.depuisParent ? 1 : 0,
-        'maj_le': etat.majLe.millisecondsSinceEpoch,
-      };
+    'profil_id': etat.profilId,
+    'activite_id': etat.activiteId,
+    'palier': etat.palier.id,
+    'niveau': etat.niveau,
+    'aides': jsonEncode(etat.aides.map((a) => a.id).toList()),
+    'fenetre': jsonEncode([
+      for (final resume in etat.historique)
+        {'items': resume.items, 'reussis': resume.reussisDuPremierCoup},
+    ]),
+    'parties_jouees': etat.partiesJouees,
+    'meilleure_etoile': etat.meilleureEtoile,
+    'maitrise': etat.maitrise ? 1 : 0,
+    'depuis_parent': etat.depuisParent ? 1 : 0,
+    'maj_le': etat.majLe.millisecondsSinceEpoch,
+  };
 
   Palier _palierDepuisId(String id) =>
       Palier.values.firstWhere((p) => p.id == id, orElse: () => Palier.a4);

@@ -73,6 +73,8 @@ abstract final class AdaptationDouce {
       niveau += 1;
       aides = [];
       historique.clear();
+    } else if (partie.taux >= seuilFort && aides.isNotEmpty) {
+      aides.removeLast();
     } else if (faiblesDeSuite >= partiesFaiblesAvantBaisse &&
         aides.length >= ordreAides.length) {
       // La partie reste difficile même avec toutes les aides : on redescend.
@@ -93,6 +95,9 @@ abstract final class AdaptationDouce {
       aides: aides,
       historique: historique,
       partiesJouees: etat.partiesJouees + 1,
+      maitrise:
+          etat.maitrise ||
+          (etat.niveau == nbNiveaux && partie.taux >= seuilFort),
       meilleureEtoile: partie.etoiles > etat.meilleureEtoile
           ? partie.etoiles
           : etat.meilleureEtoile,
