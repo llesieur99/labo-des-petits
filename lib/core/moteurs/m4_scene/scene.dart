@@ -100,6 +100,7 @@ class _MoteurSceneEtat extends State<MoteurScene> {
 
   /// La dernière option touchée par erreur (léger bord rosé).
   String? _derniereErreur;
+  int? _partsProposees;
 
   Timer? _chrono;
   Timer? _chronoErreur;
@@ -148,6 +149,7 @@ class _MoteurSceneEtat extends State<MoteurScene> {
     _chrono = null;
     _chronoErreur = null;
     _resultat = false;
+    _partsProposees = null;
     _indexEtape = 0;
     _erreursEtape = 0;
     _narration++;
@@ -263,6 +265,19 @@ class _MoteurSceneEtat extends State<MoteurScene> {
     widget.rappels.essaiRate();
     _chronoErreur?.cancel();
     setState(() {
+      if (_donnees?.decor == 'gateau') {
+        final nombre =
+            const [
+              'un',
+              'deux',
+              'trois',
+              'quatre',
+              'cinq',
+              'six',
+            ].indexOf(concept) +
+            1;
+        _partsProposees = nombre > 0 ? nombre : null;
+      }
       _derniereErreur = concept;
       _erreursEtape++;
     });
@@ -331,6 +346,7 @@ class _MoteurSceneEtat extends State<MoteurScene> {
     final etape = etapes[suivant];
     setState(() {
       _resultat = false;
+      _partsProposees = null;
       _indexEtape = suivant;
       _erreursEtape = 0;
       if (etape.montrerAvant && etape.visuel != null) {
@@ -407,28 +423,17 @@ class _MoteurSceneEtat extends State<MoteurScene> {
                   ),
                 ),
               if (donnees?.decor == 'gateau' &&
-                  _erreursEtape > 0 &&
-                  !_resultat &&
-                  etape?.bonneOption != null)
+                  _partsProposees != null &&
+                  !_resultat)
                 Positioned(
-                  top: 2,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (
-                          var i = 0;
-                          i < (etape!.bonneOption == 'deux' ? 2 : 4);
-                          i++
-                        )
-                          const Icon(
-                            Icons.face_rounded,
-                            color: Palette.prune,
-                            size: 28,
-                          ),
-                      ],
+                  left: 8,
+                  right: 8,
+                  top: 0,
+                  height: math.max(0, contraintes.maxHeight - bande),
+                  child: IgnorePointer(
+                    child: _PartagePropose(
+                      amis: etape?.bonneOption == 'deux' ? 2 : 4,
+                      parts: _partsProposees!,
                     ),
                   ),
                 ),
@@ -2741,6 +2746,79 @@ ValueKey<String> cleCerise(int i) => ValueKey('gateau.cerise.$i');
 ///
 /// Visuels : 'gateau_entier' (aucune coupe), 'gateau_2' (deux parts),
 /// 'gateau_4' (quatre parts). Tout autre nom → le gâteau entier.
+class _PartagePropose extends StatelessWidget {
+  final int amis;
+  final int parts;
+  const _PartagePropose({required this.amis, required this.parts});
+
+  @override
+  Widget build(BuildContext context) {
+    final minimum = parts ~/ amis;
+    final reste = parts % amis;
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Palette.creme,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < amis; i++)
+                _assiette(i, minimum + (i < reste ? 1 : 0), i < reste),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _assiette(int index, int nombre, bool surplus) => Semantics(
+    label:
+        'Ami ${index + 1}, $nombre part${nombre == 1 ? "" : "s"}${surplus ? ", une part de plus" : ""}',
+    child: Padding(
+      padding: const EdgeInsets.all(6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.face_rounded, color: Palette.prune, size: 32),
+          Container(
+            key: ValueKey('gateau.assiette.$index'),
+            width: 98,
+            height: 66,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.rectangle,
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(
+                color: surplus ? Palette.corail : Palette.ciel,
+                width: 4,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var j = 0; j < nombre; j++)
+                  Icon(
+                    Icons.cake_rounded,
+                    size: 25,
+                    color: surplus && j == nombre - 1
+                        ? Palette.corail
+                        : Palette.prune,
+                  ),
+                if (nombre == 0)
+                  const Icon(Icons.remove_rounded, color: Palette.grisDoux),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _DecorGateau extends StatelessWidget {
   final String visuel;
 

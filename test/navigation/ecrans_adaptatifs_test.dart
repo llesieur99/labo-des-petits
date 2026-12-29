@@ -42,7 +42,8 @@ void main() {
       'Andika',
     )..addFont(rootBundle.load('assets/fonts/Andika-Regular.ttf'))).load();
   });
-  final boutique = Platform.environment['CAPTURES_STORE'] == '1';
+  final familles = Platform.environment['CAPTURES_FAMILLES'] == '1';
+  final boutique = familles || Platform.environment['CAPTURES_STORE'] == '1';
   final formats = boutique
       ? [
           (nom: 'appstore-iphone', taille: const Size(440, 956), texte: 1.0),
@@ -56,19 +57,22 @@ void main() {
           (nom: 'tablette', taille: const Size(768, 1024), texte: 1.5),
         ];
   for (final format in formats) {
-    for (final page in [
-      'accueil',
-      'langage',
-      'profils',
-      'creation',
-      'collants',
-      'fin',
-      'demonstration',
-      'guide-parent',
-      'informations',
-      'retour-parent',
-      if (boutique) 'rimes',
-    ]) {
+    for (final page
+        in familles
+            ? [for (final f in Famille.values) 'famille-${f.id}']
+            : [
+                'accueil',
+                'langage',
+                'profils',
+                'creation',
+                'collants',
+                'fin',
+                'demonstration',
+                'guide-parent',
+                'informations',
+                'retour-parent',
+                if (boutique) 'rimes',
+              ]) {
       testWidgets('$page ${format.nom} police réelle et marges système', (
         tester,
       ) async {
@@ -119,6 +123,11 @@ void main() {
         );
         final capture = GlobalKey();
         final Widget ecran = switch (page) {
+          _ when page.startsWith('famille-') => FamilleScreen(
+            famille: Famille.values.firstWhere(
+              (f) => page == 'famille-${f.id}',
+            ),
+          ),
           'accueil' => const AccueilScreen(),
           'langage' => const FamilleScreen(famille: Famille.langue),
           'profils' => const ChoixProfilScreen(),
@@ -191,7 +200,9 @@ void main() {
               format: ui.ImageByteFormat.png,
             );
             final dossier = Directory(
-              boutique
+              familles
+                  ? '_local/publication/familles-140'
+                  : boutique
                   ? '_local/publication/captures'
                   : '_local/captures-refonte',
             )..createSync(recursive: true);

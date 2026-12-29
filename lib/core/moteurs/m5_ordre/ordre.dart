@@ -228,12 +228,46 @@ class _MoteurOrdreState extends State<MoteurOrdre> {
   }
 
   Widget _casePosee(int index, double cote, bool mots) {
-    final carte = _CartePosee(
+    final image = _CartePosee(
       concept: _donnees.cases[index],
       entree: widget.lexique[_donnees.cases[index]],
       cote: cote,
       afficherMot: mots,
     );
+    final carte = widget.manche.id.startsWith('recette.')
+        ? Stack(
+            fit: StackFit.expand,
+            children: [
+              image,
+              Positioned(
+                top: 0,
+                right: 0,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    switch (_donnees.cases[index]) {
+                      'eau' => Icons.water_drop_rounded,
+                      'aide' => Icons.people_alt_rounded,
+                      'couteau' => Icons.person_rounded,
+                      _ => Icons.restaurant_rounded,
+                    },
+                    semanticLabel: switch (_donnees.cases[index]) {
+                      'eau' => 'Fruit lavé',
+                      'aide' => 'Aide demandée',
+                      'couteau' => 'Fruit préparé par un adulte',
+                      _ => 'Morceaux servis',
+                    },
+                    color: Palette.verdure,
+                    size: 26,
+                  ),
+                ),
+              ),
+            ],
+          )
+        : image;
     return SizedBox(
       key: ValueKey('ordre.case.$index'),
       width: cote,

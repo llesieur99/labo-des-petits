@@ -676,10 +676,30 @@ class MoteurRythmeEtat extends State<MoteurRythme> {
             ),
             const _Nuage(taille: 148),
             const IgnorePointer(
-              child: Icon(
-                Icons.touch_app_rounded,
-                size: 38,
-                color: Palette.encreDouce,
+              child: SizedBox(
+                width: 106,
+                height: 86,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.touch_app_rounded,
+                        size: 38,
+                        color: Palette.encreDouce,
+                      ),
+                      Text(
+                        'Tout doux',
+                        style: TextStyle(
+                          color: Palette.encre,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],

@@ -468,6 +468,7 @@ class _MoteurDepotPlaceState extends State<MoteurDepotPlace>
               largeur: largeur,
               hauteur: hauteur,
               bac: bac,
+              habitat: widget.manche.id.startsWith('petit.'),
               afficherMot: widget.afficherMots,
               survole: candidats.isNotEmpty || _caseLue == emplacement.id,
               invite:
@@ -522,14 +523,17 @@ class _MoteurDepotPlaceState extends State<MoteurDepotPlace>
         // La carte suit le doigt, soulevée et lumineuse.
         feedback: Material(
           type: MaterialType.transparency,
-          child: Transform.scale(
-            scale: 1.08,
-            child: _CarteConcept(
-              concept: objet.concept,
-              entree: entree,
-              cote: cote,
-              afficherMot: widget.afficherMots,
-              enMain: true,
+          child: Opacity(
+            opacity: objet.concept.startsWith('forme_') ? 0.45 : 1,
+            child: Transform.scale(
+              scale: 1.08,
+              child: _CarteConcept(
+                concept: objet.concept,
+                entree: entree,
+                cote: cote,
+                afficherMot: widget.afficherMots,
+                enMain: true,
+              ),
             ),
           ),
         ),
@@ -695,6 +699,7 @@ class _CarteEmplacement extends StatelessWidget {
   final double largeur;
   final double hauteur;
   final bool bac;
+  final bool habitat;
   final bool afficherMot;
 
   /// Un objet glissé est au-dessus : la zone s'illumine pour inviter.
@@ -712,6 +717,7 @@ class _CarteEmplacement extends StatelessWidget {
     required this.largeur,
     required this.hauteur,
     required this.bac,
+    required this.habitat,
     required this.afficherMot,
     this.survole = false,
     this.invite = false,
@@ -720,6 +726,45 @@ class _CarteEmplacement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (habitat && poses.isNotEmpty) {
+      final concept = emplacement.concept;
+      final nom = entree?.texte ?? concept;
+      return DecoratedBox(
+        decoration: _decorCarte(
+          bordure: survole || aide
+              ? Palette.verdure
+              : invite
+              ? Palette.soleil
+              : Palette.cremeFonce,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(7),
+          child: Column(
+            children: [
+              Expanded(
+                flex: 3,
+                child: FittedBox(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ImageConcept(concept: concept, taille: 74),
+                      _rangeePoses(46),
+                    ],
+                  ),
+                ),
+              ),
+              if (afficherMot)
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(nom, style: const TextStyle(fontSize: 22)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
     if (emplacement.concept == 'casier' && poses.isNotEmpty) {
       final mot = poses.single;
       final texte = emplacement.id == 'c2'

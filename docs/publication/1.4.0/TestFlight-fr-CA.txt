@@ -1,0 +1,7 @@
+Labo des Petits 1.4.0 (12) — éléments à tester
+
+Retrouvez le dernier jeu de chaque profil sur l’accueil. Touchez les collants du mur pour écouter comment les gagner. Dans l’espace parent, vérifiez le niveau sur huit, les parties terminées et le temps disponible.
+
+Essayez le format paysage et le texte agrandi, en particulier dans Mettre la table, La recette de trois gestes et Le calme du monstre. Vérifiez aussi les mots de Milo, le partage du gâteau, les ombres et le mélange des couleurs. Réessayez avec le microphone refusé.
+
+Si vous mettez à jour la version 1.3.0, vérifiez que les profils, les niveaux et les collants sont conservés. Signalez le jeu, le niveau, l’orientation et les gestes effectués. N’envoyez aucune donnée personnelle d’enfant.

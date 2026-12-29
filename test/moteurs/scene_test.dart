@@ -236,6 +236,45 @@ Rect _enveloppe(WidgetTester tester, Finder trouve) {
 
 void main() {
   testWidgets(
+    'trois parts pour deux amis montre le surplus sans bloquer le prochain choix',
+    (tester) async {
+      final rappels = FakeRappels();
+      const manche = Manche(
+        id: 'gateau.essai',
+        clipsConsigne: [],
+        donnees: DonneesScene(
+          decor: 'gateau',
+          etapes: [
+            EtapeScene(
+              narrationCle: 'consigne.gateau.deux',
+              options: ['deux', 'trois'],
+              bonneOption: 'deux',
+              visuel: 'gateau_2',
+            ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(
+        _scene(MoteurScene(manche: manche, lexique: lexique, rappels: rappels)),
+      );
+      await tester.tap(_carte('trois'));
+      await tester.pump();
+      for (var i = 0; i < 2; i++) {
+        expect(
+          find.descendant(
+            of: find.byKey(ValueKey('gateau.assiette.$i')),
+            matching: find.byIcon(Icons.cake_rounded),
+          ),
+          findsNWidgets(2 - i),
+        );
+      }
+      expect(find.bySemanticsLabel(RegExp('une part de plus')), findsOneWidget);
+      await tester.tap(_carte('deux'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(rappels.reussis, 1);
+    },
+  );
+  testWidgets(
     'les neuf ombres reprennent le dessin du bon objet en petit format',
     (tester) async {
       tester.view.physicalSize = const Size(320, 380);

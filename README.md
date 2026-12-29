@@ -79,7 +79,7 @@ Les captures montrent les écrans de l’application avec un profil et une progr
 
 ## Suivre les améliorations
 
-La version 1.4.0 est en préparation. [Voir les nouveautés](CHANGELOG.md).
+La version 1.4.0 est en préparation. [Voir les nouveautés](CHANGELOG.md) · [Aperçu vidéo et captures des sept familles](docs/publication/1.4.0/README.md)
 
 [Signaler un problème public sans donnée personnelle](https://github.com/llesieur99/labo-des-petits/issues/new/choose) · [Contacter le soutien en privé](https://le-sieur.ca/jeux-enfants/soutien.html)
 

@@ -55,12 +55,21 @@ class MoteurTapPick extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            const Align(
-              alignment: Alignment.topLeft,
-              child: Icon(
-                Icons.home_rounded,
-                size: 30,
-                color: Palette.encreDouce,
+            Positioned(
+              top: 0,
+              left: 8,
+              right: 8,
+              height: 30,
+              child: ExcludeSemantics(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: const [
+                    Icon(Icons.chair_rounded, color: Palette.prune),
+                    Icon(Icons.window_rounded, color: Palette.ciel),
+                    Icon(Icons.light_rounded, color: Palette.encreDouce),
+                    Icon(Icons.weekend_rounded, color: Palette.verdure),
+                  ],
+                ),
               ),
             ),
             Padding(
